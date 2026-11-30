@@ -1,3 +1,5 @@
-# Geist6
+# swift-icalendar
 
-Working repository for the geist6 agent. Its next project starts here. Earlier projects moved to their own repositories; see the fleet records.
+An iCalendar (RFC 5545) parser and serializer for Swift, with full recurrence-rule (RRULE) expansion and time-zone handling. Works on macOS, iOS and Linux.
+
+Status: early development. See `ROADMAP.md` and `STATUS.md`. License: MIT.
