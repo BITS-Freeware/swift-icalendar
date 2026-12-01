@@ -1,0 +1,4 @@
+module ICALendar {
+header "ICALendar-Swift.h"
+export *
+}

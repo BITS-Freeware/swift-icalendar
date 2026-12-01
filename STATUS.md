@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M0
+- **Current milestone:** M0 (skeleton and CI)
 - **Last done:** repository set up (2026-11-30).
-- **Next step:** M0: create the package, scripts/check.sh and CI, and set up Tests/Vectors with SOURCE.md.
+- **Next step:** run scripts/check.sh locally, commit, push, verify CI green on both OSes.
 - **Blocked on:** nothing.
 
 ## Needs the Maintainer
@@ -12,3 +12,4 @@
 ## Log
 
 - 2026-11-30: repository set up with README, AGENTS, ROADMAP and STATUS.
+- 2026-11-30: M0 files added: Package.swift (ICALendar), scripts/check.sh, CI workflow, Tests/Vectors/SOURCE.md.
