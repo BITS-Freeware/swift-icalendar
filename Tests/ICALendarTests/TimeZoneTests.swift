@@ -23,6 +23,46 @@ final class TimeZoneTests: XCTestCase {
     END:VTIMEZONE
     """
 
+    let berlin = """
+    BEGIN:VTIMEZONE
+    TZID:Europe/Berlin
+    BEGIN:STANDARD
+    DTSTART:19961027T020000
+    RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+    TZOFFSETFROM:+0200
+    TZOFFSETTO:+0100
+    TZNAME:CET
+    END:STANDARD
+    BEGIN:DAYLIGHT
+    DTSTART:19810329T010000
+    RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+    TZOFFSETFROM:+0100
+    TZOFFSETTO:+0200
+    TZNAME:CEST
+    END:DAYLIGHT
+    END:VTIMEZONE
+    """
+
+    let sydney = """
+    BEGIN:VTIMEZONE
+    TZID:Australia/Sydney
+    BEGIN:STANDARD
+    DTSTART:19700405T030000
+    RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=1SU
+    TZOFFSETFROM:+1100
+    TZOFFSETTO:+1000
+    TZNAME:AEST
+    END:STANDARD
+    BEGIN:DAYLIGHT
+    DTSTART:19701004T020000
+    RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=1SU
+    TZOFFSETFROM:+1000
+    TZOFFSETTO:+1100
+    TZNAME:AEDT
+    END:DAYLIGHT
+    END:VTIMEZONE
+    """
+
     private func calendar(_ vtz: String) -> ICALendar.Calendar {
         let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + vtz + "\r\nEND:VCALENDAR"
         return try! ICALendar.Calendar.parse(text)
@@ -84,6 +124,28 @@ final class TimeZoneTests: XCTestCase {
         // 01:30 EDT = 05:30 UTC.
         let local = try XCTUnwrap(ICalDateTime.parse("19981101T013000"))
         XCTAssertEqual(zone.utc(fromLocal: local), epoch(1998, 11, 1, 5, 30))
+    }
+
+    func testBerlinTransitions() throws {
+        let cal = calendar(berlin)
+        let zone = try XCTUnwrap(TimeZoneResolver.resolve("Europe/Berlin", in: cal))
+        // 1998-03-29 00:00 UTC is the spring-forward instant (CET +1 -> CEST +2).
+        XCTAssertEqual(zone.offset(atUTC: epoch(1998, 3, 28, 23, 59)), 1 * 3600)
+        XCTAssertEqual(zone.offset(atUTC: epoch(1998, 3, 29, 0, 0)), 2 * 3600)
+        // 1998-10-25 00:00 UTC is the fall-back instant (CEST +2 -> CET +1).
+        XCTAssertEqual(zone.offset(atUTC: epoch(1998, 10, 24, 23, 59)), 2 * 3600)
+        XCTAssertEqual(zone.offset(atUTC: epoch(1998, 10, 25, 0, 0)), 1 * 3600)
+    }
+
+    func testSydneyTransitions() throws {
+        let cal = calendar(sydney)
+        let zone = try XCTUnwrap(TimeZoneResolver.resolve("Australia/Sydney", in: cal))
+        // 1998-10-03 16:00 UTC is the spring-forward instant (AEST +10 -> AEDT +11).
+        XCTAssertEqual(zone.offset(atUTC: epoch(1998, 10, 3, 15, 59)), 10 * 3600)
+        XCTAssertEqual(zone.offset(atUTC: epoch(1998, 10, 3, 16, 0)), 11 * 3600)
+        // 1999-04-03 16:00 UTC is the fall-back instant (AEDT +11 -> AEST +10).
+        XCTAssertEqual(zone.offset(atUTC: epoch(1999, 4, 3, 15, 59)), 11 * 3600)
+        XCTAssertEqual(zone.offset(atUTC: epoch(1999, 4, 3, 16, 0)), 10 * 3600)
     }
 
     func testFoundationFallback() throws {

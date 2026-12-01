@@ -155,20 +155,29 @@ struct VTimezoneTable {
         }
     }
 
-    /// Finds the local time of the `n`th (or last) weekday in a month.
+    /// Finds the local time of the `n`th weekday in a month. A positive `n`
+    /// counts from the first day; a negative `n` counts from the last
+    /// (e.g. -1 = last occurrence, per RFC 5545 BYDAY).
     private static func nthWeekday(year: Int, month: Int, byDay: [String], time: ICalTime) -> ICalDateTime? {
         guard let token = byDay.first, let (n, weekday) = Self.parseByDay(token) else { return nil }
         let maxDay = Self.daysInMonth(year: year, month: month)
         let firstDow = Self.dow(year: year, month: month, day: 1)
         var day: Int?
-        if let n = n {
+        if let n = n, n > 0 {
             let delta = (weekday - firstDow + 7) % 7
             let candidate = 1 + delta + (n - 1) * 7
             if candidate <= maxDay { day = candidate }
         } else {
+            // Count occurrences of `weekday` from the last day backwards.
+            // n == nil means "last" (count 1); n < 0 means |n|th from the end.
+            let count = n.map { abs($0) } ?? 1
+            var seen = 0
             var d = maxDay
             while d >= 1 {
-                if Self.dow(year: year, month: month, day: d) == weekday { day = d; break }
+                if Self.dow(year: year, month: month, day: d) == weekday {
+                    seen += 1
+                    if seen == count { day = d; break }
+                }
                 d -= 1
             }
         }
@@ -179,14 +188,15 @@ struct VTimezoneTable {
 
     private static func parseByDay(_ token: String) -> (n: Int?, weekday: Int)? {
         var s = token
-        var n: Int?
-        if s.hasPrefix("-") { s = String(s.dropFirst()) }
+        var negative = false
+        if s.hasPrefix("-") { negative = true; s = String(s.dropFirst()) }
         var digits = ""
         while s.first?.isNumber == true {
             digits.append(s.first!)
             s = String(s.dropFirst())
         }
-        if !digits.isEmpty { n = Int(digits) }
+        var n: Int?
+        if !digits.isEmpty { n = (negative ? -1 : 1) * Int(digits)! }
         guard s.count == 2, let wd = Self.weekdayIndex(s) else { return nil }
         return (n, wd)
     }
