@@ -2,7 +2,7 @@
 
 - **Current milestone:** M5 (recurrence)
 - **Last done:** M5 engine: all 35 RFC 5545 §3.8.5.3 examples pass (docs/rfc5545-recurrence-examples.md, ground truth python-dateutil 4.0.0). Fixes: YEARLY ordinal BYDAY = Nth weekday of the year; BYSETPOS ranks the full period set before the DTSTART filter (filter moved from generators into nextPeriodic); YEARLY+BYMONTH-only applies DTSTART day to each BYMONTH month; existsLocal tests both offset candidates around a transition (valid post-spring-forward times no longer treated as gaps); corrected testUtcDtstartAnchoredToZone to 03:30 EDT. 163 tests, 0 failures, check.sh green. Decision: docs/decisions/0030.
-- **Next step:** M5 remainder: (1) split RecurrenceEngine.swift (584 lines) into files <400; (2) RDATE/EXDATE/RECURRENCE-ID as a RecurrenceSet with a range query; (3) vendor recurrence vectors; record counts in STATUS.md.
+- **Next step:** M5 remainder: (1) RDATE/EXDATE/RECURRENCE-ID as a RecurrenceSet with a range query; (2) vendor recurrence vectors; record counts in STATUS.md. (Split done: RecurrenceEngine.swift 625→4 files <400 lines each.)
 - **Blocked on:** nothing.
 
 ## Needs the Maintainer
