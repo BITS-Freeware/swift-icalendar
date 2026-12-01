@@ -59,7 +59,7 @@ public enum PropertyParser {
         while i < head.count {
             // head[i] == ';'
             i += 1
-            var pStart = i
+            let pStart = i
             while i < head.count && head[i] != "=" && head[i] != ";" { i += 1 }
             let pName = String(String.UnicodeScalarView(head[pStart..<i]))
             if i < head.count && head[i] == "=" {

@@ -16,6 +16,32 @@ public struct ResolvedZone {
 
     public func offset(atUTC date: Date) -> Int { offsetAt(date) }
 
+    /// Converts a UTC instant to the zone's local wall-clock date-time.
+    public func local(fromUTC utc: Date) -> ICalDateTime {
+        let o = offsetAt(utc)
+        return wallClock(fromEpoch: utc.timeIntervalSince1970 + Double(o))
+    }
+
+    /// Whether a local wall-clock date-time actually exists in this zone.
+    ///
+    /// Returns false for times inside a DST gap (spring forward), where the
+    /// wall clock jumps ahead and the time never occurs. Per RFC 5545 such
+    /// occurrences are skipped.
+    public func existsLocal(_ local: ICalDateTime) -> Bool {
+        let approx = wallClockEpoch(local)
+        // A local time exists iff some UTC instant maps to it. The wall-clock
+        // instant interpreted as UTC (approx) may straddle a transition, so
+        // try the offset at approx and the offset at the resulting candidate
+        // UTC instant; either round-tripping proves the time exists.
+        let o1 = offsetAt(Date(timeIntervalSince1970: approx))
+        let utc1 = approx - Double(o1)
+        if offsetAt(Date(timeIntervalSince1970: utc1)) == o1 { return true }
+        let o2 = offsetAt(Date(timeIntervalSince1970: utc1))
+        let utc2 = approx - Double(o2)
+        if offsetAt(Date(timeIntervalSince1970: utc2)) == o2 { return true }
+        return false
+    }
+
     /// Converts a local wall-clock date-time to a UTC instant.
     ///
     /// - Gap (spring forward): the local time does not exist; it is shifted
@@ -68,6 +94,35 @@ private func wallClockEpoch(_ dt: ICalDateTime) -> TimeInterval {
     var cal = Foundation.Calendar(identifier: .gregorian)
     cal.timeZone = TimeZone(identifier: "UTC")!
     return (cal.date(from: comps)?.timeIntervalSince1970) ?? 0
+}
+
+/// The wall-clock date-time for a given epoch second count (UTC-based).
+private func wallClock(fromEpoch epoch: TimeInterval) -> ICalDateTime {
+    var c = Foundation.Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "UTC")!
+    let comps = c.dateComponents([.year, .month, .day, .hour, .minute, .second],
+                                 from: Date(timeIntervalSince1970: epoch))
+    return ICalDateTime(
+        date: ICalDate(year: comps.year ?? 1970, month: comps.month ?? 1, day: comps.day ?? 1),
+        time: ICalTime(hour: comps.hour ?? 0, minute: comps.minute ?? 0, second: comps.second ?? 0),
+        kind: .floating)
+}
+
+/// An `ICalDateTime` (kind `.utc`) for a Foundation `Date` (a UTC instant).
+func icalDateTimeUTC(_ date: Date) -> ICalDateTime {
+    var c = Foundation.Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "UTC")!
+    let comps = c.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+    return ICalDateTime(
+        date: ICalDate(year: comps.year ?? 1970, month: comps.month ?? 1, day: comps.day ?? 1),
+        time: ICalTime(hour: comps.hour ?? 0, minute: comps.minute ?? 0, second: comps.second ?? 0),
+        kind: .utc)
+}
+
+/// A Foundation `Date` (UTC instant) for an `ICalDateTime` with kind `.utc`.
+/// The wall-clock components are interpreted as UTC.
+func foundationDate(_ dt: ICalDateTime) -> Date {
+    Date(timeIntervalSince1970: wallClockEpoch(dt))
 }
 
 /// Builds a sorted transition table from a `VTIMEZONE` component.

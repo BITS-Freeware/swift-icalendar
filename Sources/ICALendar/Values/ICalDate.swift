@@ -1,5 +1,5 @@
 /// A calendar date: `YYYYMMDD` (RFC 5545 3.3.4).
-public struct ICalDate: Equatable, CustomStringConvertible {
+public struct ICalDate: Equatable, Comparable, CustomStringConvertible {
     public let year: Int
     public let month: Int
     public let day: Int
@@ -8,6 +8,10 @@ public struct ICalDate: Equatable, CustomStringConvertible {
         self.year = year
         self.month = month
         self.day = day
+    }
+
+    public static func < (l: ICalDate, r: ICalDate) -> Bool {
+        (l.year, l.month, l.day) < (r.year, r.month, r.day)
     }
 
     public var description: String { Self.serialize(year: year, month: month, day: day) }
@@ -44,7 +48,7 @@ public struct ICalDate: Equatable, CustomStringConvertible {
 }
 
 /// A calendar time: `HHMMSS` (RFC 5545 3.3.6).
-public struct ICalTime: Equatable, CustomStringConvertible {
+public struct ICalTime: Equatable, Comparable, CustomStringConvertible {
     public let hour: Int
     public let minute: Int
     public let second: Int
@@ -53,6 +57,19 @@ public struct ICalTime: Equatable, CustomStringConvertible {
         self.hour = hour
         self.minute = minute
         self.second = second
+    }
+
+    /// Chronological ordering by wall-clock components.
+    public static func < (l: ICalTime, r: ICalTime) -> Bool {
+        (l.hour, l.minute, l.second) < (r.hour, r.minute, r.second)
+    }
+
+    /// The time `seconds` later, wrapping around midnight (the date is
+    /// handled separately by the caller).
+    public func addingSeconds(_ seconds: Int) -> ICalTime {
+        let total = ((hour * 3600 + minute * 60 + second) + seconds) % 86400
+        let t = (total + 86400) % 86400
+        return ICalTime(hour: t / 3600, minute: (t % 3600) / 60, second: t % 60)
     }
 
     public var description: String {
@@ -83,7 +100,7 @@ public enum ICalDateTimeKind: Equatable {
 /// A calendar date-time: `YYYYMMDDTHHMMSS` with an optional trailing `Z`
 /// (RFC 5545 3.3.5). A `TZID` parameter (not stored here) makes a
 /// non-`Z` value a time in that zone.
-public struct ICalDateTime: Equatable, CustomStringConvertible {
+public struct ICalDateTime: Equatable, Comparable, CustomStringConvertible {
     public let date: ICalDate
     public let time: ICalTime
     public let kind: ICalDateTimeKind
@@ -92,6 +109,15 @@ public struct ICalDateTime: Equatable, CustomStringConvertible {
         self.date = date
         self.time = time
         self.kind = kind
+    }
+
+    /// Chronological ordering by wall-clock components (kind is ignored).
+    public static func < (l: ICalDateTime, r: ICalDateTime) -> Bool {
+        l.key < r.key
+    }
+
+    fileprivate var key: (Int, Int, Int, Int, Int, Int) {
+        (date.year, date.month, date.day, time.hour, time.minute, time.second)
     }
 
     public var description: String {
