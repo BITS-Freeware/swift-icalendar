@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (recurrence)
-- **Last done:** M4 complete: VTIMEZONE-based time zone resolution (TZID via the calendar's own VTIMEZONE, else Foundation TimeZone), DST gap (shift forward) / overlap (pick earlier) handling, transition table from STANDARD/DAYLIGHT RRULEs. Tests cover DST transitions in both directions for three zones (US-Eastern, Europe/Berlin, Australia/Sydney). 90 tests, CI green.
-- **Next step:** M5 engine fixes DONE (verified against python-dateutil 4.0.0 + Python isocalendar): (1) sub-daily path now steps time by `interval` in the frequency unit and honors BYHOUR/BYMINUTE/BYSECOND; (2) monthly period-0 anchors DTSTART as first occurrence (only days >= DTSTART in start month); (3) `filterDates` ANDs BYDAY+BYMONTHDAY for MONTHLY/YEARLY too; (4) BYSETPOS selects the Nth *matching* day. Corrected 5 wrong test expectations (testDailyUntilUTC 92→113, testDstGapSkipped drop 03-11 end 03-15, testIsoWeekNumber 1999-12-31=52/1998-01-01=1, testMinutelyByHour BYHOUR=10→next-day 10:00/10:15, testThirdInstanceBySetPos Oct 7/Nov 6). Added RFC 5545 §3.8.5.3 example tests (35 examples, docs/rfc5545-recurrence-examples.md). Next: split RecurrenceEngine.swift (584 lines) into files <400, then RDATE/EXDATE/RECURRENCE-ID in a RecurrenceSet, vendor vectors, record counts.
+- **Last done:** M5 engine: all 35 RFC 5545 §3.8.5.3 examples pass (docs/rfc5545-recurrence-examples.md, ground truth python-dateutil 4.0.0). Fixes: YEARLY ordinal BYDAY = Nth weekday of the year; BYSETPOS ranks the full period set before the DTSTART filter (filter moved from generators into nextPeriodic); YEARLY+BYMONTH-only applies DTSTART day to each BYMONTH month; existsLocal tests both offset candidates around a transition (valid post-spring-forward times no longer treated as gaps); corrected testUtcDtstartAnchoredToZone to 03:30 EDT. 163 tests, 0 failures, check.sh green. Decision: docs/decisions/0030.
+- **Next step:** M5 remainder: (1) split RecurrenceEngine.swift (584 lines) into files <400; (2) RDATE/EXDATE/RECURRENCE-ID as a RecurrenceSet with a range query; (3) vendor recurrence vectors; record counts in STATUS.md.
 - **Blocked on:** nothing.
 
 ## Needs the Maintainer
@@ -18,3 +18,4 @@
 - 2026-12-01: M2 done (value types), 72 tests, CI green.
 - 2026-12-01: M3 done (components + calendar parse/serialize), 80 tests, CI green.
 - 2026-12-01: M4 done (time zones: VTIMEZONE resolution + DST gap/overlap; 3 zones both directions). Fixed negative BYDAY parsing. 90 tests, CI green. Starting M5.
+- 2026-12-01: M5 engine: 35 RFC examples pass, 163 tests green (7fcdbad). Next: split engine file, RDATE/EXDATE/RECURRENCE-ID, vendor vectors.
