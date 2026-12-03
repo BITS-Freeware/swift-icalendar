@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+PRODID:-//Handwritten//Test Calendar 1.0//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+DTSTAMP:20260105T120000Z
+DTSTART:20260112T140000Z
+DTEND:20260112T150000Z
+UID:handwritten-00000000-0000-4000-8000-00000000000C
+SUMMARY:Long Description Event
+DESCRIPTION:This is a very long description that exceeds the 75 octet
+  limit and must be folded across multiple physical lines by the writer
+  and unfolded again by the parser so that the round trip is exact.
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR

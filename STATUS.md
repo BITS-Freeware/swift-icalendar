@@ -1,9 +1,22 @@
 # Status
 
-- **Current milestone:** M7 (interop corpus)
-- **Last done (committed, green):** M6 writer + validation (67a9d9b). CalendarBuilder (fluent, reference-type) + CalendarValidator (table-driven RFC 5545 rules + cross-rules); 29 validator + 11 builder tests, one per rule. 216 tests, CI green.
-- **Next step:** M7 — corpus of >=20 real-world-shaped calendars (Google/Apple/Outlook exports, hand-written with fake data) that parse and round-trip.
+- **Current milestone:** M8 (docs + v0.1.0 tag)
+- **Last done (committed, green):** M7 interop corpus (this push). 24 real-world-shaped .ics files (Google/Apple/Outlook exports + hand-written edge cases, all fake data) under Tests/Interop, loaded by path; InteropCorpusTests parses each and round-trips (parse -> serialize -> re-parse -> equal). 222 tests, 0 failures.
+- **Next step:** M8 — README/usage docs, CHANGELOG, tag v0.1.0.
 - **Blocked on:** nothing.
+
+## M7 interop corpus — current state (2026-12-03)
+- 24 real-world-shaped .ics files under Tests/Interop (loaded by path via
+  #file, no SwiftPM resources): Google (basic, weekly/monthly recurring,
+  all-day, VTIMEZONE+VALARM), Apple (basic, VTODO, VJOURNAL), Outlook
+  (basic, daily recurring, VFREEBUSY), and hand-written edge cases (folded
+  long line, escaped text, multi-attendee, RECURRENCE-ID override, floating
+  time, UTF-8, DURATION, RDATE/EXDATE, multi-event, categories, GEO/URL,
+  complex RRULE, recurring VTODO). All data is fake (alice@example.com).
+- InteropCorpusTests: asserts >=20 files; every file parses and round-trips
+  (parse -> serialize -> re-parse -> equal); plus targeted checks for
+  folding, escaping, multi-attendee, and RECURRENCE-ID. 6 tests.
+- Full suite: 222 tests, 0 failures. check.sh green locally.
 
 ## M6 writer + validation — current state (2026-12-03)
 - CalendarBuilder: typed fluent builder (reference-type classes) for
@@ -36,16 +49,9 @@
 
 ## Log
 
-- 2026-11-30: repository set up with README, AGENTS, ROADMAP and STATUS.
-- 2026-11-30: M0 files added: Package.swift (ICALendar), scripts/check.sh, CI workflow, Tests/Vectors/SOURCE.md.
-- 2026-12-01: CI red on both runners (setup-swift lacks Ubuntu 26.04; pinned 5.10.1 crashes on new macOS). Fixed: drop setup action, use runner toolchains (docs/decisions/0001).
-- 2026-12-01: M0 done, CI green. M1 done (content lines, property, TEXT escape), CI green.
-- 2026-12-01: M2 done (value types), 72 tests, CI green.
-- 2026-12-01: M3 done (components + calendar parse/serialize), 80 tests, CI green.
-- 2026-12-01: M4 done (time zones: VTIMEZONE resolution + DST gap/overlap; 3 zones both directions). Fixed negative BYDAY parsing. 90 tests, CI green. Starting M5.
-- 2026-12-01: M5 engine: 35 RFC examples pass, 163 tests green (7fcdbad). Next: split engine file, RDATE/EXDATE/RECURRENCE-ID, vendor vectors.
-- 2026-12-01: Split RecurrenceEngine.swift (625 lines) into 4 files <400 lines each (d30879c). 163 tests green. Next: RDATE/EXDATE/RECURRENCE-ID as RecurrenceSet, vendor vectors.
-- 2026-12-01: M5 RecurrenceSet: RDATE/EXDATE/RECURRENCE-ID layered on the engine (decision 0031), lazy sequence + range query. 173 tests green (a94b89a). Next: vendor recurrence vectors, record counts.
+(Older entries archived in docs/LOG.md.)
+
 - 2026-12-02: M5 sub-daily engine rewritten to a wall-clock algorithm; 87/87 sub-daily vectors pass. Periodic fixes: BYWEEKNO last-week-of-last-year (wnomask), nmdaymask off-by-one (negative BYMONTHDAY), DST-gap skip (RFC 5545 3.8.5.3). 180 tests green; all 214 RRULE + 3 SET vectors pass.
 - 2026-12-02: Pushed a947c92 (sub-daily wall-clock engine + periodic fixes + 214 RRULE / 3 SET vendored vectors). check.sh green locally. CI green on a947c92 + 371b478.
 - 2026-12-03: M6 writer + validation: CalendarBuilder (fluent, reference-type) + CalendarValidator (table-driven RFC 5545 rules + cross-rules), 29 validator + 11 builder tests. 216 tests, 0 failures. check.sh green locally.
+- 2026-12-03: M7 interop corpus: 24 real-world-shaped .ics files (Google/Apple/Outlook + hand-written edge cases, fake data) under Tests/Interop + InteropCorpusTests (parse + round-trip each). 222 tests, 0 failures. check.sh green locally.
