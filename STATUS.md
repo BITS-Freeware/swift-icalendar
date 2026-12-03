@@ -1,8 +1,8 @@
 # Status
 
 - **Current milestone:** M5 (recurrence)
-- **Last done (committed, green):** M5 RecurrenceSet: RDATE/EXDATE/RECURRENCE-ID layered on the engine (decision 0031). 173 tests, 0 failures, check.sh green (c0a99cd).
-- **Next step:** Run scripts/check.sh, commit the sub-daily + periodic engine fixes (all 180 tests green locally), push, check CI.
+- **Last done (committed, green):** M5 sub-daily wall-clock engine + periodic fixes + vendored vectors (a947c92). 180 tests, 0 failures, check.sh green; all 214 RRULE + 3 SET vectors pass.
+- **Next step:** CI on a947c92 (checking). Then M5: verify recurrence against RFC examples / add DST + zone-aware expansion tests; move to M6.
 - **Blocked on:** nothing.
 
 ## M5 sub-daily + periodic engine — current state (2026-12-02)
@@ -37,3 +37,4 @@
 - 2026-12-01: Split RecurrenceEngine.swift (625 lines) into 4 files <400 lines each (d30879c). 163 tests green. Next: RDATE/EXDATE/RECURRENCE-ID as RecurrenceSet, vendor vectors.
 - 2026-12-01: M5 RecurrenceSet: RDATE/EXDATE/RECURRENCE-ID layered on the engine (decision 0031), lazy sequence + range query. 173 tests green (a94b89a). Next: vendor recurrence vectors, record counts.
 - 2026-12-02: M5 sub-daily engine rewritten to a wall-clock algorithm; 87/87 sub-daily vectors pass. Periodic fixes: BYWEEKNO last-week-of-last-year (wnomask), nmdaymask off-by-one (negative BYMONTHDAY), DST-gap skip (RFC 5545 3.8.5.3). 180 tests green; all 214 RRULE + 3 SET vectors pass.
+- 2026-12-02: Pushed a947c92 (sub-daily wall-clock engine + periodic fixes + 214 RRULE / 3 SET vendored vectors). check.sh green locally. CI checking.
