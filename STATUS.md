@@ -33,8 +33,7 @@
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware: swift-icalendar v0.1.0 is tagged and CI-green. The
-  repository is ready to be moved to the BITS-Freeware account.
+- Nothing.
 
 ## Log
 
@@ -45,3 +44,4 @@
 - 2026-12-03: M6 writer + validation: CalendarBuilder (fluent, reference-type) + CalendarValidator (table-driven RFC 5545 rules + cross-rules), 29 validator + 11 builder tests. 216 tests, 0 failures. check.sh green locally.
 - 2026-12-03: M7 interop corpus: 24 real-world-shaped .ics files (Google/Apple/Outlook + hand-written edge cases, fake data) under Tests/Interop + InteropCorpusTests (parse + round-trip each). 222 tests, 0 failures. check.sh green locally.
 - 2026-12-03: M8 docs: docs/API.md API guide, CHANGELOG.md [0.1.0], README quick start, DocExampleTests (5) proving the documented API. 227 tests, 0 failures. check.sh green locally.
+- 2026-12-03: moved to BITS-Freeware/swift-icalendar.
