@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M8 (docs + v0.1.0 tag) — in progress
-- **Last done (committed, green):** M7 interop corpus (0f2096c). 24 real-world-shaped .ics files (Google/Apple/Outlook exports + hand-written edge cases, all fake data) under Tests/Interop, loaded by path; InteropCorpusTests parses each and round-trips. 222 tests, 0 failures, CI green.
-- **Next step:** M8 — API guide (docs/API.md) + CHANGELOG.md + README quick start written and proven by DocExampleTests (5 tests). 227 tests green locally. Commit, push, then tag v0.1.0 and push the tag; CI green on the tag = done. Then list "Move to BITS-Freeware" under Needs the Maintainer.
+- **Current milestone:** M8 (docs + v0.1.0 tag) — DONE. Tag v0.1.0 pushed, CI green on the tag (run 47062227293). All milestones complete.
+- **Last done (committed, green):** M8 docs (d412426): docs/API.md API guide, CHANGELOG.md [0.1.0], README quick start, DocExampleTests (5) proving the documented API. 227 tests, 0 failures. Tag v0.1.0 pushed; CI green on main (47061365834) and on the tag (47062227293).
+- **Next step:** none — swift-icalendar is done. Remaining item is listed under Needs the Maintainer.
 - **Blocked on:** nothing.
 
 ## M8 docs + v0.1.0 — current state (2026-12-03)
@@ -14,7 +14,9 @@
   component-tree access, builder -> parse, recurrence expansion, validator)
   so the documented API is proven to compile and behave as written.
 - 227 tests, 0 failures. check.sh green locally.
-- Remaining: commit + push, tag v0.1.0, push tag, confirm CI green on tag.
+- DONE: committed d412426, pushed; tag v0.1.0 pushed; CI green on main
+  (47061365834) and on the tag (47062227293). "Move to BITS-Freeware" listed
+  under Needs the Maintainer. All milestones complete.
 
 ## M7 interop corpus — current state (2026-12-03)
 - 24 real-world-shaped .ics files under Tests/Interop (loaded by path via
@@ -31,7 +33,8 @@
 
 ## Needs the Maintainer
 
-- Nothing yet.
+- Move to BITS-Freeware: swift-icalendar v0.1.0 is tagged and CI-green. The
+  repository is ready to be moved to the BITS-Freeware account.
 
 ## Log
 
