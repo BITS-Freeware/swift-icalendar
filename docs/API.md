@@ -10,7 +10,7 @@ Add the package to `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Zyniker13/Geist6.git", from: "0.1.0"),
+    .package(url: "https://github.com/BITS-Freeware/swift-icalendar.git", from: "0.1.0"),
 ],
 targets: [
     .target(name: "MyTarget", dependencies: [
