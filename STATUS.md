@@ -1,9 +1,19 @@
 # Status
 
-- **Current milestone:** M5 (recurrence)
-- **Last done (committed, green):** M5 sub-daily wall-clock engine + periodic fixes + vendored vectors (a947c92). 180 tests, 0 failures, check.sh green; all 214 RRULE + 3 SET vectors pass.
-- **Next step:** CI on a947c92 (checking). Then M5: verify recurrence against RFC examples / add DST + zone-aware expansion tests; move to M6.
+- **Current milestone:** M6 (writer and validation) — done locally, pending CI.
+- **Last done (committed, green):** M5 recurrence complete (1275755). All 35 RFC 5545 §3.8.5.3 examples + 214 RRULE + 3 SET vectors pass; counts in STATUS.md. 180 tests, CI green.
+- **Next step:** M7 interop corpus (>=20 real-world-shaped calendars that parse + round-trip).
 - **Blocked on:** nothing.
+
+## M6 writer + validation — current state (2026-12-03)
+- CalendarBuilder: typed fluent builder (reference-type classes) for
+  VCALENDAR/VEVENT/VTODO/VTIMEZONE/VALARM/VJOURNAL/VFREEBUSY; `.calendar` /
+  `.serialized` accessors. 11 builder tests.
+- CalendarValidator: table-driven RFC 5545 required-property + count rules
+  (MUST=error, SHOULD=warning) + cross-rules (DTEND/DURATION, DUE/DURATION,
+  VALARM DISPLAY/AUDIO/EMAIL SUMMARY, VTIMEZONE STANDARD/DAYLIGHT). 29 tests,
+  one per rule.
+- Full suite: 216 tests, 0 failures. check.sh green locally.
 
 ## M5 sub-daily + periodic engine — current state (2026-12-02)
 - Sub-daily engine rewritten to a wall-clock algorithm (y/m/d/h/mi/se) ported
@@ -38,3 +48,4 @@
 - 2026-12-01: M5 RecurrenceSet: RDATE/EXDATE/RECURRENCE-ID layered on the engine (decision 0031), lazy sequence + range query. 173 tests green (a94b89a). Next: vendor recurrence vectors, record counts.
 - 2026-12-02: M5 sub-daily engine rewritten to a wall-clock algorithm; 87/87 sub-daily vectors pass. Periodic fixes: BYWEEKNO last-week-of-last-year (wnomask), nmdaymask off-by-one (negative BYMONTHDAY), DST-gap skip (RFC 5545 3.8.5.3). 180 tests green; all 214 RRULE + 3 SET vectors pass.
 - 2026-12-02: Pushed a947c92 (sub-daily wall-clock engine + periodic fixes + 214 RRULE / 3 SET vendored vectors). check.sh green locally. CI green on a947c92 + 371b478.
+- 2026-12-03: M6 writer + validation: CalendarBuilder (fluent, reference-type) + CalendarValidator (table-driven RFC 5545 rules + cross-rules), 29 validator + 11 builder tests. 216 tests, 0 failures. check.sh green locally.
