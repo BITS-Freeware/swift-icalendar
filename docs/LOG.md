@@ -12,3 +12,28 @@ Older STATUS.md log lines, moved here to keep STATUS.md short.
 - 2026-12-01: M5 engine: 35 RFC examples pass, 163 tests green (7fcdbad). Next: split engine file, RDATE/EXDATE/RECURRENCE-ID, vendor vectors.
 - 2026-12-01: Split RecurrenceEngine.swift (625 lines) into 4 files <400 lines each (d30879c). 163 tests green. Next: RDATE/EXDATE/RECURRENCE-ID as RecurrenceSet, vendor vectors.
 - 2026-12-01: M5 RecurrenceSet: RDATE/EXDATE/RECURRENCE-ID layered on the engine (decision 0031), lazy sequence + range query. 173 tests green (a94b89a). Next: vendor recurrence vectors, record counts.
+
+## M6 writer + validation — state (2026-12-03)
+- CalendarBuilder: typed fluent builder (reference-type classes) for
+  VCALENDAR/VEVENT/VTODO/VTIMEZONE/VALARM/VJOURNAL/VFREEBUSY; `.calendar` /
+  `.serialized` accessors. 11 builder tests.
+- CalendarValidator: table-driven RFC 5545 required-property + count rules
+  (MUST=error, SHOULD=warning) + cross-rules (DTEND/DURATION, DUE/DURATION,
+  VALARM DISPLAY/AUDIO/EMAIL SUMMARY, VTIMEZONE STANDARD/DAYLIGHT). 29 tests,
+  one per rule.
+- Full suite: 216 tests, 0 failures. check.sh green locally.
+
+## M5 sub-daily + periodic engine — state (2026-12-02)
+- Sub-daily engine rewritten to a wall-clock algorithm (y/m/d/h/mi/se) ported
+  from a python-validated reference: per-day BY* filter (negatives handled),
+  timeset per step (BYHOUR/BYMINUTE/BYSECOND + DTSTART defaults), BYSETPOS on
+  the timeset, per-frequency clock advance. 87/87 sub-daily vectors pass.
+- Periodic engine fixes (all verified against the 214 RRULE + 3 SET vectors):
+  - BYWEEKNO "last week of last year" block now mirrors the reference's
+    `if lnumweeks in rr._byweekno` check (wnomask).
+  - `nmdaymask` off-by-one fixed: `d - dim` -> `d - dim - 1` (reference
+    convention: last day = -1). Fixed negative BYMONTHDAY (Ex16/Ex18).
+  - DST gap: nonexistent local times (RFC 5545 3.8.5.3) are now skipped and
+    do not count toward COUNT, via `ResolvedZone.existsLocal` in the emit loop.
+- Full suite: 180 tests, 0 failures. PERIODIC 127, SUBDAILY 87, RRULE 214,
+  SET 3 — all conformance vectors green.
