@@ -1,9 +1,24 @@
 # Status
 
 - **Current milestone:** M5 (recurrence)
-- **Last done:** M5 RecurrenceSet: RDATE/EXDATE/RECURRENCE-ID layered on the engine (decision 0031). Lazy chronological sequence + range query; UTC values normalized to the expansion's local wall clock; coincident instances emitted once; EXDATE never counts toward COUNT; overrides always win. 173 tests, 0 failures, check.sh green.
-- **Next step:** M5 remainder: vendor recurrence vectors and record the counts in STATUS.md. (Engine split done; RecurrenceSet done.)
+- **Last done (committed, green):** M5 RecurrenceSet: RDATE/EXDATE/RECURRENCE-ID layered on the engine (decision 0031). 173 tests, 0 failures, check.sh green (c0a99cd).
+- **Next step:** Run scripts/check.sh, commit the sub-daily + periodic engine fixes (all 180 tests green locally), push, check CI.
 - **Blocked on:** nothing.
+
+## M5 sub-daily + periodic engine — current state (2026-12-02)
+- Sub-daily engine rewritten to a wall-clock algorithm (y/m/d/h/mi/se) ported
+  from a python-validated reference: per-day BY* filter (negatives handled),
+  timeset per step (BYHOUR/BYMINUTE/BYSECOND + DTSTART defaults), BYSETPOS on
+  the timeset, per-frequency clock advance. 87/87 sub-daily vectors pass.
+- Periodic engine fixes (all verified against the 214 RRULE + 3 SET vectors):
+  - BYWEEKNO "last week of last year" block now mirrors the reference's
+    `if lnumweeks in rr._byweekno` check (wnomask).
+  - `nmdaymask` off-by-one fixed: `d - dim` -> `d - dim - 1` (reference
+    convention: last day = -1). Fixed negative BYMONTHDAY (Ex16/Ex18).
+  - DST gap: nonexistent local times (RFC 5545 3.8.5.3) are now skipped and
+    do not count toward COUNT, via `ResolvedZone.existsLocal` in the emit loop.
+- Full suite: 180 tests, 0 failures. PERIODIC 127, SUBDAILY 87, RRULE 214,
+  SET 3 — all conformance vectors green.
 
 ## Needs the Maintainer
 
@@ -21,3 +36,4 @@
 - 2026-12-01: M5 engine: 35 RFC examples pass, 163 tests green (7fcdbad). Next: split engine file, RDATE/EXDATE/RECURRENCE-ID, vendor vectors.
 - 2026-12-01: Split RecurrenceEngine.swift (625 lines) into 4 files <400 lines each (d30879c). 163 tests green. Next: RDATE/EXDATE/RECURRENCE-ID as RecurrenceSet, vendor vectors.
 - 2026-12-01: M5 RecurrenceSet: RDATE/EXDATE/RECURRENCE-ID layered on the engine (decision 0031), lazy sequence + range query. 173 tests green (a94b89a). Next: vendor recurrence vectors, record counts.
+- 2026-12-02: M5 sub-daily engine rewritten to a wall-clock algorithm; 87/87 sub-daily vectors pass. Periodic fixes: BYWEEKNO last-week-of-last-year (wnomask), nmdaymask off-by-one (negative BYMONTHDAY), DST-gap skip (RFC 5545 3.8.5.3). 180 tests green; all 214 RRULE + 3 SET vectors pass.

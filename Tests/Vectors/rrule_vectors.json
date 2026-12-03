@@ -1,0 +1,2168 @@
+[
+  {
+    "name": "testYearly",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3",
+    "expected": [
+      "19970902T090000",
+      "19980902T090000",
+      "19990902T090000"
+    ]
+  },
+  {
+    "name": "testYearlyInterval",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;INTERVAL=2",
+    "expected": [
+      "19970902T090000",
+      "19990902T090000",
+      "20010902T090000"
+    ]
+  },
+  {
+    "name": "testYearlyIntervalLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;INTERVAL=100",
+    "expected": [
+      "19970902T090000",
+      "20970902T090000",
+      "21970902T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonth",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMONTH=1,3",
+    "expected": [
+      "19980102T090000",
+      "19980302T090000",
+      "19990102T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMONTHDAY=1,3",
+    "expected": [
+      "19970903T090000",
+      "19971001T090000",
+      "19971003T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonthAndMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=5,7",
+    "expected": [
+      "19980105T090000",
+      "19980107T090000",
+      "19980305T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19970902T090000",
+      "19970904T090000",
+      "19970909T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19971225T090000",
+      "19980106T090000",
+      "19981231T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByNWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYWEEKDAY=3TU,-3TH",
+    "expected": [
+      "19971211T090000",
+      "19980120T090000",
+      "19981217T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonthAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980106T090000",
+      "19980108T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonthAndNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19980106T090000",
+      "19980129T090000",
+      "19980303T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonthAndNWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=3TU,-3TH",
+    "expected": [
+      "19980115T090000",
+      "19980120T090000",
+      "19980312T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980203T090000",
+      "19980303T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonthAndMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980303T090000",
+      "20010301T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=4;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19971231T090000",
+      "19980101T090000",
+      "19980410T090000",
+      "19980719T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=4;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19971231T090000",
+      "19980101T090000",
+      "19980410T090000",
+      "19980719T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonthAndYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=4;BYMONTH=4,7;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19980410T090000",
+      "19980719T090000",
+      "19990410T090000",
+      "19990719T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByMonthAndYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=4;BYMONTH=4,7;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19980410T090000",
+      "19980719T090000",
+      "19990410T090000",
+      "19990719T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByWeekNo",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYWEEKNO=20",
+    "expected": [
+      "19980511T090000",
+      "19980512T090000",
+      "19980513T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByWeekNoAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYWEEKNO=1;BYWEEKDAY=MO",
+    "expected": [
+      "19971229T090000",
+      "19990104T090000",
+      "20000103T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByWeekNoAndWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYWEEKNO=52;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T090000",
+      "19981227T090000",
+      "20000102T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByWeekNoAndWeekDayLast",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYWEEKNO=-1;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T090000",
+      "19990103T090000",
+      "20000102T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByWeekNoAndWeekDay53",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYWEEKNO=53;BYWEEKDAY=MO",
+    "expected": [
+      "19981228T090000",
+      "20041227T090000",
+      "20091228T090000"
+    ]
+  },
+  {
+    "name": "testYearlyByHour",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYHOUR=6,18",
+    "expected": [
+      "19970902T180000",
+      "19980902T060000",
+      "19980902T180000"
+    ]
+  },
+  {
+    "name": "testYearlyByMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMINUTE=6,18",
+    "expected": [
+      "19970902T090600",
+      "19970902T091800",
+      "19980902T090600"
+    ]
+  },
+  {
+    "name": "testYearlyBySecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYSECOND=6,18",
+    "expected": [
+      "19970902T090006",
+      "19970902T090018",
+      "19980902T090006"
+    ]
+  },
+  {
+    "name": "testYearlyByHourAndMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18",
+    "expected": [
+      "19970902T180600",
+      "19970902T181800",
+      "19980902T060600"
+    ]
+  },
+  {
+    "name": "testYearlyByHourAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYHOUR=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180006",
+      "19970902T180018",
+      "19980902T060006"
+    ]
+  },
+  {
+    "name": "testYearlyByMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T090606",
+      "19970902T090618",
+      "19970902T091806"
+    ]
+  },
+  {
+    "name": "testYearlyByHourAndMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180606",
+      "19970902T180618",
+      "19970902T181806"
+    ]
+  },
+  {
+    "name": "testYearlyBySetPos",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=3;BYMONTHDAY=15;BYHOUR=6,18;BYSETPOS=3,-3",
+    "expected": [
+      "19971115T180000",
+      "19980215T060000",
+      "19981115T180000"
+    ]
+  },
+  {
+    "name": "testMonthly",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3",
+    "expected": [
+      "19970902T090000",
+      "19971002T090000",
+      "19971102T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyInterval",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;INTERVAL=2",
+    "expected": [
+      "19970902T090000",
+      "19971102T090000",
+      "19980102T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyIntervalLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;INTERVAL=18",
+    "expected": [
+      "19970902T090000",
+      "19990302T090000",
+      "20000902T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonth",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMONTH=1,3",
+    "expected": [
+      "19980102T090000",
+      "19980302T090000",
+      "19990102T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMONTHDAY=1,3",
+    "expected": [
+      "19970903T090000",
+      "19971001T090000",
+      "19971003T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonthAndMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=5,7",
+    "expected": [
+      "19980105T090000",
+      "19980107T090000",
+      "19980305T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19970902T090000",
+      "19970904T090000",
+      "19970909T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19970902T090000",
+      "19970925T090000",
+      "19971007T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByNWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYWEEKDAY=3TU,-3TH",
+    "expected": [
+      "19970911T090000",
+      "19970916T090000",
+      "19971016T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonthAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980106T090000",
+      "19980108T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonthAndNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19980106T090000",
+      "19980129T090000",
+      "19980303T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonthAndNWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=3TU,-3TH",
+    "expected": [
+      "19980115T090000",
+      "19980120T090000",
+      "19980312T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980203T090000",
+      "19980303T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonthAndMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980303T090000",
+      "20010301T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=4;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19971231T090000",
+      "19980101T090000",
+      "19980410T090000",
+      "19980719T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=4;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19971231T090000",
+      "19980101T090000",
+      "19980410T090000",
+      "19980719T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonthAndYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=4;BYMONTH=4,7;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19980410T090000",
+      "19980719T090000",
+      "19990410T090000",
+      "19990719T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMonthAndYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=4;BYMONTH=4,7;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19980410T090000",
+      "19980719T090000",
+      "19990410T090000",
+      "19990719T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByWeekNo",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYWEEKNO=20",
+    "expected": [
+      "19980511T090000",
+      "19980512T090000",
+      "19980513T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByWeekNoAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYWEEKNO=1;BYWEEKDAY=MO",
+    "expected": [
+      "19971229T090000",
+      "19990104T090000",
+      "20000103T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByWeekNoAndWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYWEEKNO=52;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T090000",
+      "19981227T090000",
+      "20000102T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByWeekNoAndWeekDayLast",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYWEEKNO=-1;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T090000",
+      "19990103T090000",
+      "20000102T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByWeekNoAndWeekDay53",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYWEEKNO=53;BYWEEKDAY=MO",
+    "expected": [
+      "19981228T090000",
+      "20041227T090000",
+      "20091228T090000"
+    ]
+  },
+  {
+    "name": "testMonthlyByHour",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYHOUR=6,18",
+    "expected": [
+      "19970902T180000",
+      "19971002T060000",
+      "19971002T180000"
+    ]
+  },
+  {
+    "name": "testMonthlyByMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMINUTE=6,18",
+    "expected": [
+      "19970902T090600",
+      "19970902T091800",
+      "19971002T090600"
+    ]
+  },
+  {
+    "name": "testMonthlyBySecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYSECOND=6,18",
+    "expected": [
+      "19970902T090006",
+      "19970902T090018",
+      "19971002T090006"
+    ]
+  },
+  {
+    "name": "testMonthlyByHourAndMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18",
+    "expected": [
+      "19970902T180600",
+      "19970902T181800",
+      "19971002T060600"
+    ]
+  },
+  {
+    "name": "testMonthlyByHourAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYHOUR=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180006",
+      "19970902T180018",
+      "19971002T060006"
+    ]
+  },
+  {
+    "name": "testMonthlyByMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T090606",
+      "19970902T090618",
+      "19970902T091806"
+    ]
+  },
+  {
+    "name": "testMonthlyByHourAndMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180606",
+      "19970902T180618",
+      "19970902T181806"
+    ]
+  },
+  {
+    "name": "testMonthlyBySetPos",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=3;BYMONTHDAY=13,17;BYHOUR=6,18;BYSETPOS=3,-3",
+    "expected": [
+      "19970913T180000",
+      "19970917T060000",
+      "19971013T180000"
+    ]
+  },
+  {
+    "name": "testWeekly",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3",
+    "expected": [
+      "19970902T090000",
+      "19970909T090000",
+      "19970916T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyInterval",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;INTERVAL=2",
+    "expected": [
+      "19970902T090000",
+      "19970916T090000",
+      "19970930T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyIntervalLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;INTERVAL=20",
+    "expected": [
+      "19970902T090000",
+      "19980120T090000",
+      "19980609T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMonth",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYMONTH=1,3",
+    "expected": [
+      "19980106T090000",
+      "19980113T090000",
+      "19980120T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYMONTHDAY=1,3",
+    "expected": [
+      "19970903T090000",
+      "19971001T090000",
+      "19971003T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMonthAndMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=5,7",
+    "expected": [
+      "19980105T090000",
+      "19980107T090000",
+      "19980305T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19970902T090000",
+      "19970904T090000",
+      "19970909T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19970902T090000",
+      "19970904T090000",
+      "19970909T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMonthAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980106T090000",
+      "19980108T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMonthAndNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19980101T090000",
+      "19980106T090000",
+      "19980108T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980203T090000",
+      "19980303T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMonthAndMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980303T090000",
+      "20010301T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=4;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19971231T090000",
+      "19980101T090000",
+      "19980410T090000",
+      "19980719T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=4;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19971231T090000",
+      "19980101T090000",
+      "19980410T090000",
+      "19980719T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMonthAndYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=4;BYMONTH=1,7;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19980101T090000",
+      "19980719T090000",
+      "19990101T090000",
+      "19990719T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMonthAndYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=4;BYMONTH=1,7;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19980101T090000",
+      "19980719T090000",
+      "19990101T090000",
+      "19990719T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByWeekNo",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYWEEKNO=20",
+    "expected": [
+      "19980511T090000",
+      "19980512T090000",
+      "19980513T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByWeekNoAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYWEEKNO=1;BYWEEKDAY=MO",
+    "expected": [
+      "19971229T090000",
+      "19990104T090000",
+      "20000103T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByWeekNoAndWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYWEEKNO=52;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T090000",
+      "19981227T090000",
+      "20000102T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByWeekNoAndWeekDayLast",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYWEEKNO=-1;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T090000",
+      "19990103T090000",
+      "20000102T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByWeekNoAndWeekDay53",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYWEEKNO=53;BYWEEKDAY=MO",
+    "expected": [
+      "19981228T090000",
+      "20041227T090000",
+      "20091228T090000"
+    ]
+  },
+  {
+    "name": "testWeeklyByHour",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYHOUR=6,18",
+    "expected": [
+      "19970902T180000",
+      "19970909T060000",
+      "19970909T180000"
+    ]
+  },
+  {
+    "name": "testWeeklyByMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYMINUTE=6,18",
+    "expected": [
+      "19970902T090600",
+      "19970902T091800",
+      "19970909T090600"
+    ]
+  },
+  {
+    "name": "testWeeklyBySecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYSECOND=6,18",
+    "expected": [
+      "19970902T090006",
+      "19970902T090018",
+      "19970909T090006"
+    ]
+  },
+  {
+    "name": "testWeeklyByHourAndMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18",
+    "expected": [
+      "19970902T180600",
+      "19970902T181800",
+      "19970909T060600"
+    ]
+  },
+  {
+    "name": "testWeeklyByHourAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYHOUR=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180006",
+      "19970902T180018",
+      "19970909T060006"
+    ]
+  },
+  {
+    "name": "testWeeklyByMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T090606",
+      "19970902T090618",
+      "19970902T091806"
+    ]
+  },
+  {
+    "name": "testWeeklyByHourAndMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180606",
+      "19970902T180618",
+      "19970902T181806"
+    ]
+  },
+  {
+    "name": "testWeeklyBySetPos",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;BYWEEKDAY=TU,TH;BYHOUR=6,18;BYSETPOS=3,-3",
+    "expected": [
+      "19970902T180000",
+      "19970904T060000",
+      "19970909T180000"
+    ]
+  },
+  {
+    "name": "testDaily",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3",
+    "expected": [
+      "19970902T090000",
+      "19970903T090000",
+      "19970904T090000"
+    ]
+  },
+  {
+    "name": "testDailyInterval",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;INTERVAL=2",
+    "expected": [
+      "19970902T090000",
+      "19970904T090000",
+      "19970906T090000"
+    ]
+  },
+  {
+    "name": "testDailyIntervalLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;INTERVAL=92",
+    "expected": [
+      "19970902T090000",
+      "19971203T090000",
+      "19980305T090000"
+    ]
+  },
+  {
+    "name": "testDailyByMonth",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYMONTH=1,3",
+    "expected": [
+      "19980101T090000",
+      "19980102T090000",
+      "19980103T090000"
+    ]
+  },
+  {
+    "name": "testDailyByMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYMONTHDAY=1,3",
+    "expected": [
+      "19970903T090000",
+      "19971001T090000",
+      "19971003T090000"
+    ]
+  },
+  {
+    "name": "testDailyByMonthAndMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=5,7",
+    "expected": [
+      "19980105T090000",
+      "19980107T090000",
+      "19980305T090000"
+    ]
+  },
+  {
+    "name": "testDailyByWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19970902T090000",
+      "19970904T090000",
+      "19970909T090000"
+    ]
+  },
+  {
+    "name": "testDailyByNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19970902T090000",
+      "19970904T090000",
+      "19970909T090000"
+    ]
+  },
+  {
+    "name": "testDailyByMonthAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980106T090000",
+      "19980108T090000"
+    ]
+  },
+  {
+    "name": "testDailyByMonthAndNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19980101T090000",
+      "19980106T090000",
+      "19980108T090000"
+    ]
+  },
+  {
+    "name": "testDailyByMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980203T090000",
+      "19980303T090000"
+    ]
+  },
+  {
+    "name": "testDailyByMonthAndMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T090000",
+      "19980303T090000",
+      "20010301T090000"
+    ]
+  },
+  {
+    "name": "testDailyByYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=4;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19971231T090000",
+      "19980101T090000",
+      "19980410T090000",
+      "19980719T090000"
+    ]
+  },
+  {
+    "name": "testDailyByYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=4;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19971231T090000",
+      "19980101T090000",
+      "19980410T090000",
+      "19980719T090000"
+    ]
+  },
+  {
+    "name": "testDailyByMonthAndYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=4;BYMONTH=1,7;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19980101T090000",
+      "19980719T090000",
+      "19990101T090000",
+      "19990719T090000"
+    ]
+  },
+  {
+    "name": "testDailyByMonthAndYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=4;BYMONTH=1,7;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19980101T090000",
+      "19980719T090000",
+      "19990101T090000",
+      "19990719T090000"
+    ]
+  },
+  {
+    "name": "testDailyByWeekNo",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYWEEKNO=20",
+    "expected": [
+      "19980511T090000",
+      "19980512T090000",
+      "19980513T090000"
+    ]
+  },
+  {
+    "name": "testDailyByWeekNoAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYWEEKNO=1;BYWEEKDAY=MO",
+    "expected": [
+      "19971229T090000",
+      "19990104T090000",
+      "20000103T090000"
+    ]
+  },
+  {
+    "name": "testDailyByWeekNoAndWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYWEEKNO=52;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T090000",
+      "19981227T090000",
+      "20000102T090000"
+    ]
+  },
+  {
+    "name": "testDailyByWeekNoAndWeekDayLast",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYWEEKNO=-1;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T090000",
+      "19990103T090000",
+      "20000102T090000"
+    ]
+  },
+  {
+    "name": "testDailyByWeekNoAndWeekDay53",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYWEEKNO=53;BYWEEKDAY=MO",
+    "expected": [
+      "19981228T090000",
+      "20041227T090000",
+      "20091228T090000"
+    ]
+  },
+  {
+    "name": "testDailyByHour",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYHOUR=6,18",
+    "expected": [
+      "19970902T180000",
+      "19970903T060000",
+      "19970903T180000"
+    ]
+  },
+  {
+    "name": "testDailyByMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYMINUTE=6,18",
+    "expected": [
+      "19970902T090600",
+      "19970902T091800",
+      "19970903T090600"
+    ]
+  },
+  {
+    "name": "testDailyBySecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYSECOND=6,18",
+    "expected": [
+      "19970902T090006",
+      "19970902T090018",
+      "19970903T090006"
+    ]
+  },
+  {
+    "name": "testDailyByHourAndMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18",
+    "expected": [
+      "19970902T180600",
+      "19970902T181800",
+      "19970903T060600"
+    ]
+  },
+  {
+    "name": "testDailyByHourAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYHOUR=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180006",
+      "19970902T180018",
+      "19970903T060006"
+    ]
+  },
+  {
+    "name": "testDailyByMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T090606",
+      "19970902T090618",
+      "19970902T091806"
+    ]
+  },
+  {
+    "name": "testDailyByHourAndMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180606",
+      "19970902T180618",
+      "19970902T181806"
+    ]
+  },
+  {
+    "name": "testDailyBySetPos",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3;BYHOUR=6,18;BYMINUTE=15,45;BYSETPOS=3,-3",
+    "expected": [
+      "19970902T181500",
+      "19970903T064500",
+      "19970903T181500"
+    ]
+  },
+  {
+    "name": "testHourly",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3",
+    "expected": [
+      "19970902T090000",
+      "19970902T100000",
+      "19970902T110000"
+    ]
+  },
+  {
+    "name": "testHourlyInterval",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;INTERVAL=2",
+    "expected": [
+      "19970902T090000",
+      "19970902T110000",
+      "19970902T130000"
+    ]
+  },
+  {
+    "name": "testHourlyIntervalLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;INTERVAL=769",
+    "expected": [
+      "19970902T090000",
+      "19971004T100000",
+      "19971105T110000"
+    ]
+  },
+  {
+    "name": "testHourlyByMonth",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMONTH=1,3",
+    "expected": [
+      "19980101T000000",
+      "19980101T010000",
+      "19980101T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMONTHDAY=1,3",
+    "expected": [
+      "19970903T000000",
+      "19970903T010000",
+      "19970903T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByMonthAndMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=5,7",
+    "expected": [
+      "19980105T000000",
+      "19980105T010000",
+      "19980105T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19970902T090000",
+      "19970902T100000",
+      "19970902T110000"
+    ]
+  },
+  {
+    "name": "testHourlyByNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19970902T090000",
+      "19970902T100000",
+      "19970902T110000"
+    ]
+  },
+  {
+    "name": "testHourlyByMonthAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T010000",
+      "19980101T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByMonthAndNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T010000",
+      "19980101T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T010000",
+      "19980101T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByMonthAndMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T010000",
+      "19980101T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=4;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19971231T000000",
+      "19971231T010000",
+      "19971231T020000",
+      "19971231T030000"
+    ]
+  },
+  {
+    "name": "testHourlyByYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=4;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19971231T000000",
+      "19971231T010000",
+      "19971231T020000",
+      "19971231T030000"
+    ]
+  },
+  {
+    "name": "testHourlyByMonthAndYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=4;BYMONTH=4,7;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19980410T000000",
+      "19980410T010000",
+      "19980410T020000",
+      "19980410T030000"
+    ]
+  },
+  {
+    "name": "testHourlyByMonthAndYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=4;BYMONTH=4,7;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19980410T000000",
+      "19980410T010000",
+      "19980410T020000",
+      "19980410T030000"
+    ]
+  },
+  {
+    "name": "testHourlyByWeekNo",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYWEEKNO=20",
+    "expected": [
+      "19980511T000000",
+      "19980511T010000",
+      "19980511T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByWeekNoAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYWEEKNO=1;BYWEEKDAY=MO",
+    "expected": [
+      "19971229T000000",
+      "19971229T010000",
+      "19971229T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByWeekNoAndWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYWEEKNO=52;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T000000",
+      "19971228T010000",
+      "19971228T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByWeekNoAndWeekDayLast",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYWEEKNO=-1;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T000000",
+      "19971228T010000",
+      "19971228T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByWeekNoAndWeekDay53",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYWEEKNO=53;BYWEEKDAY=MO",
+    "expected": [
+      "19981228T000000",
+      "19981228T010000",
+      "19981228T020000"
+    ]
+  },
+  {
+    "name": "testHourlyByHour",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYHOUR=6,18",
+    "expected": [
+      "19970902T180000",
+      "19970903T060000",
+      "19970903T180000"
+    ]
+  },
+  {
+    "name": "testHourlyByMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMINUTE=6,18",
+    "expected": [
+      "19970902T090600",
+      "19970902T091800",
+      "19970902T100600"
+    ]
+  },
+  {
+    "name": "testHourlyBySecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYSECOND=6,18",
+    "expected": [
+      "19970902T090006",
+      "19970902T090018",
+      "19970902T100006"
+    ]
+  },
+  {
+    "name": "testHourlyByHourAndMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18",
+    "expected": [
+      "19970902T180600",
+      "19970902T181800",
+      "19970903T060600"
+    ]
+  },
+  {
+    "name": "testHourlyByHourAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYHOUR=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180006",
+      "19970902T180018",
+      "19970903T060006"
+    ]
+  },
+  {
+    "name": "testHourlyByMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T090606",
+      "19970902T090618",
+      "19970902T091806"
+    ]
+  },
+  {
+    "name": "testHourlyByHourAndMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180606",
+      "19970902T180618",
+      "19970902T181806"
+    ]
+  },
+  {
+    "name": "testHourlyBySetPos",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=HOURLY;COUNT=3;BYMINUTE=15,45;BYSECOND=15,45;BYSETPOS=3,-3",
+    "expected": [
+      "19970902T091545",
+      "19970902T094515",
+      "19970902T101545"
+    ]
+  },
+  {
+    "name": "testMinutely",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3",
+    "expected": [
+      "19970902T090000",
+      "19970902T090100",
+      "19970902T090200"
+    ]
+  },
+  {
+    "name": "testMinutelyInterval",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;INTERVAL=2",
+    "expected": [
+      "19970902T090000",
+      "19970902T090200",
+      "19970902T090400"
+    ]
+  },
+  {
+    "name": "testMinutelyIntervalLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;INTERVAL=1501",
+    "expected": [
+      "19970902T090000",
+      "19970903T100100",
+      "19970904T110200"
+    ]
+  },
+  {
+    "name": "testMinutelyByMonth",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYMONTH=1,3",
+    "expected": [
+      "19980101T000000",
+      "19980101T000100",
+      "19980101T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYMONTHDAY=1,3",
+    "expected": [
+      "19970903T000000",
+      "19970903T000100",
+      "19970903T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByMonthAndMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=5,7",
+    "expected": [
+      "19980105T000000",
+      "19980105T000100",
+      "19980105T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19970902T090000",
+      "19970902T090100",
+      "19970902T090200"
+    ]
+  },
+  {
+    "name": "testMinutelyByNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19970902T090000",
+      "19970902T090100",
+      "19970902T090200"
+    ]
+  },
+  {
+    "name": "testMinutelyByMonthAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T000100",
+      "19980101T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByMonthAndNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T000100",
+      "19980101T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T000100",
+      "19980101T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByMonthAndMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T000100",
+      "19980101T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=4;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19971231T000000",
+      "19971231T000100",
+      "19971231T000200",
+      "19971231T000300"
+    ]
+  },
+  {
+    "name": "testMinutelyByYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=4;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19971231T000000",
+      "19971231T000100",
+      "19971231T000200",
+      "19971231T000300"
+    ]
+  },
+  {
+    "name": "testMinutelyByMonthAndYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=4;BYMONTH=4,7;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19980410T000000",
+      "19980410T000100",
+      "19980410T000200",
+      "19980410T000300"
+    ]
+  },
+  {
+    "name": "testMinutelyByMonthAndYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=4;BYMONTH=4,7;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19980410T000000",
+      "19980410T000100",
+      "19980410T000200",
+      "19980410T000300"
+    ]
+  },
+  {
+    "name": "testMinutelyByWeekNo",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYWEEKNO=20",
+    "expected": [
+      "19980511T000000",
+      "19980511T000100",
+      "19980511T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByWeekNoAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYWEEKNO=1;BYWEEKDAY=MO",
+    "expected": [
+      "19971229T000000",
+      "19971229T000100",
+      "19971229T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByWeekNoAndWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYWEEKNO=52;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T000000",
+      "19971228T000100",
+      "19971228T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByWeekNoAndWeekDayLast",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYWEEKNO=-1;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T000000",
+      "19971228T000100",
+      "19971228T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByWeekNoAndWeekDay53",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYWEEKNO=53;BYWEEKDAY=MO",
+    "expected": [
+      "19981228T000000",
+      "19981228T000100",
+      "19981228T000200"
+    ]
+  },
+  {
+    "name": "testMinutelyByHour",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYHOUR=6,18",
+    "expected": [
+      "19970902T180000",
+      "19970902T180100",
+      "19970902T180200"
+    ]
+  },
+  {
+    "name": "testMinutelyByMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYMINUTE=6,18",
+    "expected": [
+      "19970902T090600",
+      "19970902T091800",
+      "19970902T100600"
+    ]
+  },
+  {
+    "name": "testMinutelyBySecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYSECOND=6,18",
+    "expected": [
+      "19970902T090006",
+      "19970902T090018",
+      "19970902T090106"
+    ]
+  },
+  {
+    "name": "testMinutelyByHourAndMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18",
+    "expected": [
+      "19970902T180600",
+      "19970902T181800",
+      "19970903T060600"
+    ]
+  },
+  {
+    "name": "testMinutelyByHourAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYHOUR=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180006",
+      "19970902T180018",
+      "19970902T180106"
+    ]
+  },
+  {
+    "name": "testMinutelyByMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T090606",
+      "19970902T090618",
+      "19970902T091806"
+    ]
+  },
+  {
+    "name": "testMinutelyByHourAndMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180606",
+      "19970902T180618",
+      "19970902T181806"
+    ]
+  },
+  {
+    "name": "testMinutelyBySetPos",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=MINUTELY;COUNT=3;BYSECOND=15,30,45;BYSETPOS=3,-3",
+    "expected": [
+      "19970902T090015",
+      "19970902T090045",
+      "19970902T090115"
+    ]
+  },
+  {
+    "name": "testSecondly",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3",
+    "expected": [
+      "19970902T090000",
+      "19970902T090001",
+      "19970902T090002"
+    ]
+  },
+  {
+    "name": "testSecondlyInterval",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;INTERVAL=2",
+    "expected": [
+      "19970902T090000",
+      "19970902T090002",
+      "19970902T090004"
+    ]
+  },
+  {
+    "name": "testSecondlyIntervalLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;INTERVAL=90061",
+    "expected": [
+      "19970902T090000",
+      "19970903T100101",
+      "19970904T110202"
+    ]
+  },
+  {
+    "name": "testSecondlyByMonth",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYMONTH=1,3",
+    "expected": [
+      "19980101T000000",
+      "19980101T000001",
+      "19980101T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYMONTHDAY=1,3",
+    "expected": [
+      "19970903T000000",
+      "19970903T000001",
+      "19970903T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByMonthAndMonthDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=5,7",
+    "expected": [
+      "19980105T000000",
+      "19980105T000001",
+      "19980105T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19970902T090000",
+      "19970902T090001",
+      "19970902T090002"
+    ]
+  },
+  {
+    "name": "testSecondlyByNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19970902T090000",
+      "19970902T090001",
+      "19970902T090002"
+    ]
+  },
+  {
+    "name": "testSecondlyByMonthAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T000001",
+      "19980101T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByMonthAndNWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYMONTH=1,3;BYWEEKDAY=1TU,-1TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T000001",
+      "19980101T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T000001",
+      "19980101T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByMonthAndMonthDayAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYMONTH=1,3;BYMONTHDAY=1,3;BYWEEKDAY=TU,TH",
+    "expected": [
+      "19980101T000000",
+      "19980101T000001",
+      "19980101T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=4;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19971231T000000",
+      "19971231T000001",
+      "19971231T000002",
+      "19971231T000003"
+    ]
+  },
+  {
+    "name": "testSecondlyByYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=4;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19971231T000000",
+      "19971231T000001",
+      "19971231T000002",
+      "19971231T000003"
+    ]
+  },
+  {
+    "name": "testSecondlyByMonthAndYearDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=4;BYMONTH=4,7;BYYEARDAY=1,100,200,365",
+    "expected": [
+      "19980410T000000",
+      "19980410T000001",
+      "19980410T000002",
+      "19980410T000003"
+    ]
+  },
+  {
+    "name": "testSecondlyByMonthAndYearDayNeg",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=4;BYMONTH=4,7;BYYEARDAY=-365,-266,-166,-1",
+    "expected": [
+      "19980410T000000",
+      "19980410T000001",
+      "19980410T000002",
+      "19980410T000003"
+    ]
+  },
+  {
+    "name": "testSecondlyByWeekNo",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYWEEKNO=20",
+    "expected": [
+      "19980511T000000",
+      "19980511T000001",
+      "19980511T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByWeekNoAndWeekDay",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYWEEKNO=1;BYWEEKDAY=MO",
+    "expected": [
+      "19971229T000000",
+      "19971229T000001",
+      "19971229T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByWeekNoAndWeekDayLarge",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYWEEKNO=52;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T000000",
+      "19971228T000001",
+      "19971228T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByWeekNoAndWeekDayLast",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYWEEKNO=-1;BYWEEKDAY=SU",
+    "expected": [
+      "19971228T000000",
+      "19971228T000001",
+      "19971228T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByWeekNoAndWeekDay53",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYWEEKNO=53;BYWEEKDAY=MO",
+    "expected": [
+      "19981228T000000",
+      "19981228T000001",
+      "19981228T000002"
+    ]
+  },
+  {
+    "name": "testSecondlyByHour",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYHOUR=6,18",
+    "expected": [
+      "19970902T180000",
+      "19970902T180001",
+      "19970902T180002"
+    ]
+  },
+  {
+    "name": "testSecondlyByMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYMINUTE=6,18",
+    "expected": [
+      "19970902T090600",
+      "19970902T090601",
+      "19970902T090602"
+    ]
+  },
+  {
+    "name": "testSecondlyBySecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYSECOND=6,18",
+    "expected": [
+      "19970902T090006",
+      "19970902T090018",
+      "19970902T090106"
+    ]
+  },
+  {
+    "name": "testSecondlyByHourAndMinute",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18",
+    "expected": [
+      "19970902T180600",
+      "19970902T180601",
+      "19970902T180602"
+    ]
+  },
+  {
+    "name": "testSecondlyByHourAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYHOUR=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180006",
+      "19970902T180018",
+      "19970902T180106"
+    ]
+  },
+  {
+    "name": "testSecondlyByMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T090606",
+      "19970902T090618",
+      "19970902T091806"
+    ]
+  },
+  {
+    "name": "testSecondlyByHourAndMinuteAndSecond",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYHOUR=6,18;BYMINUTE=6,18;BYSECOND=6,18",
+    "expected": [
+      "19970902T180606",
+      "19970902T180618",
+      "19970902T181806"
+    ]
+  },
+  {
+    "name": "testSecondlyByHourAndMinuteAndSecondBug",
+    "dtstart": "20100322T120100",
+    "rrule": "FREQ=SECONDLY;COUNT=3;BYSECOND=0;BYMINUTE=1",
+    "expected": [
+      "20100322T120100",
+      "20100322T130100",
+      "20100322T140100"
+    ]
+  },
+  {
+    "name": "testUntilNotMatching",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;UNTIL=19970905T080000",
+    "expected": [
+      "19970902T090000",
+      "19970903T090000",
+      "19970904T090000"
+    ]
+  },
+  {
+    "name": "testUntilMatching",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;UNTIL=19970904T090000",
+    "expected": [
+      "19970902T090000",
+      "19970903T090000",
+      "19970904T090000"
+    ]
+  },
+  {
+    "name": "testUntilSingle",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;UNTIL=19970902T090000",
+    "expected": [
+      "19970902T090000"
+    ]
+  },
+  {
+    "name": "testUntilWithDate",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;UNTIL=19970905T000000",
+    "expected": [
+      "19970902T090000",
+      "19970903T090000",
+      "19970904T090000"
+    ]
+  },
+  {
+    "name": "testWkStIntervalMO",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;INTERVAL=2;BYWEEKDAY=TU,SU;WKST=MO",
+    "expected": [
+      "19970902T090000",
+      "19970907T090000",
+      "19970916T090000"
+    ]
+  },
+  {
+    "name": "testWkStIntervalSU",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=WEEKLY;COUNT=3;INTERVAL=2;BYWEEKDAY=TU,SU;WKST=SU",
+    "expected": [
+      "19970902T090000",
+      "19970914T090000",
+      "19970916T090000"
+    ]
+  },
+  {
+    "name": "testDTStartWithMicroseconds",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=DAILY;COUNT=3",
+    "expected": [
+      "19970902T090000",
+      "19970903T090000",
+      "19970904T090000"
+    ]
+  }
+]

@@ -1,77 +1,305 @@
-// Sub-daily (SECONDLY / MINUTELY / HOURLY) expansion for RecurrenceEngine.
+// Sub-daily (HOURLY, MINUTELY, SECONDLY) expansion for RecurrenceEngine.
+//
+// Ported from a validated reference algorithm (see docs/decisions/0031).
+// The expansion walks a wall-clock (year, month, day, hour, minute, second)
+// forward one FREQ step at a time, applying the date-level BY* parts as a
+// per-day filter and the sub-daily BY* parts (BYHOUR/BYMINUTE/BYSECOND) to
+// build each step's timeset. BYSETPOS is applied to the timeset before
+// emission. This handles the clock jumps that BY* parts cause, which a flat
+// "seconds from DTSTART" offset cannot represent.
 
 extension RecurrenceEngine {
 
-    /// Steps the clock from DTSTART by `interval` frequency units at a time
-    /// (RFC 5545 3.8.5.3: "If the frequency is less than daily, the start
-    /// date-time is the first instance"), and keeps every step that matches
-    /// the BYHOUR/BYMINUTE/BYSECOND filters. BYSETPOS applies to the set of
-    /// matching times within each day.
     func nextSubDaily(state: inout ExpansionState) -> Occurrence? {
         let r = rule
-        let step = max(1, r.interval) * unitSeconds
-        while true {
-            if let count = r.count, state.emitted >= count { return nil }
-            let t = start.time.addingSeconds(state.subOffset)
-            // BYHOUR/BYMINUTE/BYSECOND act as filters on the stepped clock.
-            if !r.byHour.isEmpty, !r.byHour.contains(t.hour) {
-                state.subOffset += step; continue
-            }
-            if !r.byMinute.isEmpty, !r.byMinute.contains(t.minute) {
-                state.subOffset += step; continue
-            }
-            if !r.bySecond.isEmpty, !r.bySecond.contains(t.second) {
-                state.subOffset += step; continue
-            }
-            // BYSETPOS: the Nth matching time of the day.
-            if !r.bySetPos.isEmpty {
-                let matches = matchingTimesOfDay()
-                if !matches.contains(t) {
-                    state.subOffset += step; continue
-                }
-                let rank = matches.firstIndex(of: t)!
-                if !r.bySetPos.contains(where: { $0 == rank + 1 || $0 == rank + 1 - matches.count }) {
-                    state.subOffset += step; continue
-                }
-            }
-            let d = Gregorian.addDays(year: start.date.year, month: start.date.month,
-                                      day: start.date.day,
-                                      days: state.subOffset / 86400)
-            let dt = ICalDateTime(date: d, time: t, kind: .floating)
-            if let z = zone, !z.existsLocal(dt) {
-                state.subOffset += step; continue
-            }
-            if let until = rule.until, dt > untilLocal(until) { return nil }
-            let occ = makeOccurrence(dt)
-            state.emitted += 1
-            state.subOffset += step
-            return occ
+        // Sub-unit default sets (from DTSTART) when the frequency is at or
+        // above that level and no BY* part is present.
+        let tm: [Int] = r.byMinute.isEmpty ? [start.time.minute] : r.byMinute.sorted()
+        let ts: [Int] = r.bySecond.isEmpty ? [start.time.second] : r.bySecond.sorted()
+        let byHourSet = Set(r.byHour)
+        let byMinuteSet = Set(r.byMinute)
+        let bySecondSet = Set(r.bySecond)
+        let hasByHour = !r.byHour.isEmpty
+        let hasByMinute = !r.byMinute.isEmpty
+        let hasBySecond = !r.bySecond.isEmpty
+
+        // Initialize the clock to DTSTART on the first call only; subsequent
+        // calls resume from the stored clock state.
+        if state.subY == 0 {
+            state.subY = start.date.year
+            state.subM = start.date.month
+            state.subD = start.date.day
+            state.subH = start.time.hour
+            state.subMI = start.time.minute
+            state.subSE = start.time.second
+            state.subTimeset = subTimeset(h: state.subH, mi: state.subMI, se: state.subSE,
+                                          tm: tm, ts: ts,
+                                          hasByHour: hasByHour, hasByMinute: hasByMinute,
+                                          hasBySecond: hasBySecond,
+                                          byHourSet: byHourSet, byMinuteSet: byMinuteSet,
+                                          bySecondSet: bySecondSet)
+            state.subTimesetCursor = 0
+            state.subFirstDay = true
         }
+
+        // Safety cap (mirrors the reference algorithm).
+        for _ in 0..<200_000 {
+            // COUNT: stop once we have emitted enough occurrences.
+            if let count = r.count, state.emitted >= count {
+                return nil
+            }
+            // Day-level BY* filter.
+            if !subDayPasses(y: state.subY, m: state.subM, d: state.subD) {
+                // Skip to the next day, clock at 00:00:00.
+                state.subD += 1
+                state.subH = 0
+                state.subMI = 0
+                state.subSE = 0
+                subNormalizeDay(&state)
+                state.subTimeset = subTimeset(h: 0, mi: 0, se: 0,
+                                              tm: tm, ts: ts,
+                                              hasByHour: hasByHour, hasByMinute: hasByMinute,
+                                              hasBySecond: hasBySecond,
+                                              byHourSet: byHourSet, byMinuteSet: byMinuteSet,
+                                              bySecondSet: bySecondSet)
+                state.subTimesetCursor = 0
+                state.subFirstDay = false
+                continue
+            }
+            // Emit the next time in the current day's timeset (cursor-based).
+            if state.subTimesetCursor < state.subTimeset.count {
+                let t = state.subTimeset[state.subTimesetCursor]
+                state.subTimesetCursor += 1
+                let dt = ICalDateTime(date: ICalDate(year: state.subY, month: state.subM, day: state.subD),
+                                      time: t, kind: .floating)
+                // First day: drop occurrences before DTSTART.
+                if state.subFirstDay && dt < start { continue }
+                // Skip non-existent local times (DST gaps).
+                if let z = zone, !z.existsLocal(dt) { continue }
+                // UNTIL: stop once we pass it.
+                if let until = r.until, dt > untilLocal(until) {
+                    state.subFirstDay = false
+                    return nil
+                }
+                let occ = makeOccurrence(dt)
+                state.emitted += 1
+                state.subFirstDay = false
+                // COUNT: stop once we have emitted enough occurrences.
+                if let count = r.count, state.emitted >= count {
+                    return occ
+                }
+                return occ
+            }
+            // All times in the current timeset emitted; advance the clock.
+            if !subAdvanceClock(&state, interval: r.interval,
+                                hasByHour: hasByHour, hasByMinute: hasByMinute,
+                                hasBySecond: hasBySecond,
+                                byHourSet: byHourSet, byMinuteSet: byMinuteSet,
+                                bySecondSet: bySecondSet) {
+                return nil // no more valid times (UNTIL or infinite loop guard)
+            }
+            state.subTimeset = subTimeset(h: state.subH, mi: state.subMI, se: state.subSE,
+                                          tm: tm, ts: ts,
+                                          hasByHour: hasByHour, hasByMinute: hasByMinute,
+                                          hasBySecond: hasBySecond,
+                                          byHourSet: byHourSet, byMinuteSet: byMinuteSet,
+                                          bySecondSet: bySecondSet)
+            state.subTimesetCursor = 0
+            state.subFirstDay = false
+            subNormalizeDay(&state)
+        }
+        return nil
     }
 
-    /// The length of one frequency unit, in seconds.
-    var unitSeconds: Int {
-        switch rule.freq {
-        case .secondly: return 1
-        case .minutely: return 60
-        case .hourly: return 3600
-        default: return 86400
-        }
-    }
-
-    /// The times of the day (from DTSTART's day) that pass the BYHOUR/
-    /// BYMINUTE/BYSECOND filters, in chronological order. Used to rank a
-    /// candidate time for BYSETPOS.
-    func matchingTimesOfDay() -> [ICalTime] {
+    /// The date-level BY* parts that act as filters for a sub-daily day:
+    /// BYMONTH, BYWEEKNO, BYYEARDAY, BYMONTHDAY, BYDAY (weekday-only).
+    /// Negative values are handled per RFC 5545 (e.g. -1 = last).
+    private func subDayPasses(y: Int, m: Int, d: Int) -> Bool {
         let r = rule
-        let hours = r.byHour.isEmpty ? Array(0...23) : r.byHour
-        let minutes = r.byMinute.isEmpty ? Array(0...59) : r.byMinute
-        let seconds = r.bySecond.isEmpty ? Array(0...59) : r.bySecond
-        var out: [ICalTime] = []
-        for h in hours { for m in minutes { for s in seconds {
-            out.append(ICalTime(hour: h, minute: m, second: s))
-        }}}
-        return out.sorted()
+        if !r.byMonth.isEmpty && !r.byMonth.contains(m) { return false }
+        if !r.byWeekNo.isEmpty {
+            let w = Gregorian.isoWeekNumber(year: y, month: m, day: d)
+            let nw = Gregorian.isoWeekNumber(year: y, month: 12, day: 28)
+            let ok = r.byWeekNo.contains { v in
+                v > 0 ? v == w : nw + v + 1 == w
+            }
+            if !ok { return false }
+        }
+        if !r.byYearDay.isEmpty {
+            let doy = Gregorian.dayOfYear(year: y, month: m, day: d)
+            let L = Gregorian.isLeap(y) ? 366 : 365
+            let ok = r.byYearDay.contains { v in
+                v > 0 ? v == doy : L + v + 1 == doy
+            }
+            if !ok { return false }
+        }
+        if !r.byMonthDay.isEmpty {
+            let L = Gregorian.daysInMonth(year: y, month: m)
+            let ok = r.byMonthDay.contains { v in
+                v > 0 ? v == d : L + v + 1 == d
+            }
+            if !ok { return false }
+        }
+        if !r.byDay.isEmpty {
+            let wdOnly = r.byDay.filter { $0.ordinal == nil }.map { $0.weekday }
+            if !wdOnly.isEmpty {
+                let dow = Gregorian.dayOfWeek(year: y, month: m, day: d)
+                if !wdOnly.contains(dow) { return false }
+            }
+        }
+        return true
+    }
+
+    /// The timeset for the current clock position, before BYSETPOS.
+    private func subTimeset(h: Int, mi: Int, se: Int,
+                            tm: [Int], ts: [Int],
+                            hasByHour: Bool, hasByMinute: Bool, hasBySecond: Bool,
+                            byHourSet: Set<Int>, byMinuteSet: Set<Int>, bySecondSet: Set<Int>) -> [ICalTime] {
+        let r = rule
+        // Initial gate: if the current clock time is not in a BY* set, the
+        // timeset is empty (no emission this step).
+        if hasByHour && !byHourSet.contains(h) { return [] }
+        if (r.freq == .minutely || r.freq == .secondly), hasByMinute, !byMinuteSet.contains(mi) { return [] }
+        if r.freq == .secondly, hasBySecond, !bySecondSet.contains(se) { return [] }
+        var set: [ICalTime]
+        switch r.freq {
+        case .hourly:
+            var out: [ICalTime] = []
+            for mm in tm { for ss in ts { out.append(ICalTime(hour: h, minute: mm, second: ss)) } }
+            set = out.sorted()
+        case .minutely:
+            var out: [ICalTime] = []
+            for ss in ts { out.append(ICalTime(hour: h, minute: mi, second: ss)) }
+            set = out.sorted()
+        default: // .secondly
+            set = [ICalTime(hour: h, minute: mi, second: se)]
+        }
+        // BYSETPOS: select positions from the (ordered) timeset, dedupe.
+        if !r.bySetPos.isEmpty, !set.isEmpty {
+            let n = set.count
+            var sel: [ICalTime] = []
+            for sp in r.bySetPos {
+                let idx = sp > 0 ? sp - 1 : n + sp
+                if idx >= 0 && idx < n { sel.append(set[idx]) }
+            }
+            set = Array(Set(sel)).sorted()
+        }
+        return set
+    }
+
+    /// Advance the clock by one FREQ step. Returns false when no valid time
+    /// exists (the reference algorithm's `if not valid: break`).
+    @discardableResult
+    private func subAdvanceClock(_ state: inout ExpansionState, interval: Int,
+                                 hasByHour: Bool, hasByMinute: Bool, hasBySecond: Bool,
+                                 byHourSet: Set<Int>, byMinuteSet: Set<Int>, bySecondSet: Set<Int>) -> Bool {
+        let r = rule
+        switch r.freq {
+        case .hourly:
+            if hasByHour {
+                let (nd, h) = subModDistance(value: state.subH, byxxx: byHourSet, base: 24, interval: interval)
+                state.subH = h
+                state.subD += nd
+            } else {
+                let nd = (state.subH + interval) / 24
+                let h = (state.subH + interval) % 24
+                state.subH = h
+                state.subD += nd
+            }
+        case .minutely:
+            let repRate = 24 * 60
+            let g = subGcd(interval, repRate)
+            var valid = false
+            for _ in 0..<(repRate / g) {
+                var nh: Int
+                if hasByMinute {
+                    let (d, m) = subModDistance(value: state.subMI, byxxx: byMinuteSet, base: 60, interval: interval)
+                    nh = d
+                    state.subMI = m
+                } else {
+                    nh = (state.subMI + interval) / 60
+                    state.subMI = (state.subMI + interval) % 60
+                }
+                let div = (state.subH + nh) / 24
+                let h = (state.subH + nh) % 24
+                state.subH = h
+                if div > 0 { state.subD += div }
+                if !hasByHour || byHourSet.contains(state.subH) {
+                    valid = true
+                    break
+                }
+            }
+            if !valid { return false }
+        default: // .secondly
+            let repRate = 24 * 3600
+            let g = subGcd(interval, repRate)
+            var valid = false
+            for _ in 0..<(repRate / g) {
+                var nm: Int
+                if hasBySecond {
+                    let (d, s) = subModDistance(value: state.subSE, byxxx: bySecondSet, base: 60, interval: interval)
+                    nm = d
+                    state.subSE = s
+                } else {
+                    nm = (state.subSE + interval) / 60
+                    state.subSE = (state.subSE + interval) % 60
+                }
+                let div = (state.subMI + nm) / 60
+                let mi = (state.subMI + nm) % 60
+                state.subMI = mi
+                if div > 0 {
+                    state.subH += div
+                    let d2 = state.subH / 24
+                    state.subH = state.subH % 24
+                    if d2 > 0 { state.subD += d2 }
+                }
+                if (!hasByHour || byHourSet.contains(state.subH)) &&
+                    (!hasByMinute || byMinuteSet.contains(state.subMI)) &&
+                    (!hasBySecond || bySecondSet.contains(state.subSE)) {
+                    valid = true
+                    break
+                }
+            }
+            if !valid { return false }
+        }
+        return true
+    }
+
+    /// The reference algorithm's `mod_distance`: advance `value` by `interval`
+    /// (mod `base`) until it lands in `byxxx`, counting the number of full
+    /// cycles (`acc`) as the day carry.
+    private func subModDistance(value: Int, byxxx: Set<Int>, base: Int, interval: Int) -> (Int, Int) {
+        var acc = 0
+        var v = value
+        for _ in 1...base {
+            let div = (v + interval) / base
+            v = (v + interval) % base
+            acc += div
+            if byxxx.contains(v) {
+                return (acc, v)
+            }
+        }
+        return (0, value) // unreachable for valid input
+    }
+
+    /// Normalize the day when it exceeds 28 (month/year rollover).
+    private func subNormalizeDay(_ state: inout ExpansionState) {
+        if state.subD > 28 {
+            var L = Gregorian.daysInMonth(year: state.subY, month: state.subM)
+            while state.subD > L {
+                state.subD -= L
+                state.subM += 1
+                if state.subM == 13 { state.subM = 1; state.subY += 1 }
+                L = Gregorian.daysInMonth(year: state.subY, month: state.subM)
+            }
+        }
+    }
+
+    /// Greatest common divisor (Euclid).
+    private func subGcd(_ a: Int, _ b: Int) -> Int {
+        var x = a, y = b
+        while y != 0 { let t = x % y; x = y; y = t }
+        return x
     }
 
     // MARK: Time expansion (daily and coarser)

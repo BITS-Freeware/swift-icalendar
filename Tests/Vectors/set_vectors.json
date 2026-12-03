@@ -1,0 +1,48 @@
+[
+  {
+    "name": "testSetDate",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=1;BYWEEKDAY=TU",
+    "rdate": [
+      "19970904T090000",
+      "19970909T090000"
+    ],
+    "exdate": [],
+    "expected": [
+      "19970902T090000",
+      "19970904T090000",
+      "19970909T090000"
+    ]
+  },
+  {
+    "name": "testSetExDate",
+    "dtstart": "19970902T090000",
+    "rrule": "FREQ=YEARLY;COUNT=6;BYWEEKDAY=TU,TH",
+    "rdate": [],
+    "exdate": [
+      "19970904T090000",
+      "19970911T090000",
+      "19970918T090000"
+    ],
+    "expected": [
+      "19970902T090000",
+      "19970909T090000",
+      "19970916T090000"
+    ]
+  },
+  {
+    "name": "testSetExDateRevOrder",
+    "dtstart": "20040101T090000",
+    "rrule": "FREQ=MONTHLY;COUNT=5;BYMONTHDAY=10",
+    "rdate": [],
+    "exdate": [
+      "20040410T090000",
+      "20040210T090000"
+    ],
+    "expected": [
+      "20040110T090000",
+      "20040310T090000",
+      "20040510T090000"
+    ]
+  }
+]

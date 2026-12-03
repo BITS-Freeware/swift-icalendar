@@ -73,6 +73,23 @@ public enum Gregorian {
         return (thursdayDoy + 6) / 7
     }
 
+    /// The ISO 8601 (year, week) pair for a Gregorian date. The ISO year is
+    /// the year containing the week's Thursday (it may differ from the
+    /// calendar year for early-January and late-December dates).
+    public static func isoWeek(year: Int, month: Int, day: Int) -> (year: Int, week: Int) {
+        let dow = dayOfWeek(year: year, month: month, day: day) // 0=Sun
+        let isoDow = dow == 0 ? 7 : dow
+        let thursday = addDays(year: year, month: month, day: day, days: 3 - (isoDow - 1))
+        let thursdayDoy = dayOfYear(year: thursday.year, month: thursday.month, day: thursday.day)
+        return (thursday.year, (thursdayDoy + 6) / 7)
+    }
+
+    /// The ISO week number of the last week of the given ISO year (52 or 53).
+    /// Dec 28 always falls in the last ISO week of its ISO year.
+    public static func lastISOWeek(isoYear: Int) -> Int {
+        return isoWeek(year: isoYear, month: 12, day: 28).week
+    }
+
     /// Add a (possibly negative) number of days to a Gregorian date.
     public static func addDays(year: Int, month: Int, day: Int, days: Int) -> ICalDate {
         var y = year, m = month, d = day + days

@@ -97,7 +97,16 @@ public struct RecurrenceEngine {
         var periodIndex = 0        // which FREQ period we are on
         var periodCursor = 0       // index into the current period's candidates
         var candidates: [ICalDateTime] = []
-        var subOffset = 0          // sub-daily: seconds stepped from DTSTART
+        // Sub-daily (HOURLY/MINUTELY/SECONDLY) clock state.
+        var subY = 0, subM = 0, subD = 0   // current date
+        var subH = 0, subMI = 0, subSE = 0 // current clock time
+        var subTimeset: [ICalTime] = []    // current day's timeset (after BYSETPOS)
+        var subTimesetCursor = 0           // index into subTimeset
+        var subFirstDay = true             // apply >= DTSTART filter on first day
+        // Periodic (DAILY/WEEKLY/MONTHLY/YEARLY) wall-clock cursor.
+        var pYear = 0, pMonth = 0, pDay = 0
+        var pWeekday = 0
+        var pInfo = PeriodicInfo()
     }
 }
 

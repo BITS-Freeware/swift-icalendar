@@ -55,9 +55,11 @@ extension Recur {
         part("BYMONTHDAY")?.values.compactMap { Int($0) } ?? []
     }
 
-    /// BYDAY values, parsed. Invalid tokens are dropped.
+    /// BYDAY values, parsed. Invalid tokens are dropped. `BYWEEKDAY` is
+    /// accepted as an alias for `BYDAY` (python-dateutil compatibility).
     public var byDay: [ByDay] {
-        guard let values = part("BYDAY")?.values else { return [] }
+        let values = part("BYDAY")?.values ?? part("BYWEEKDAY")?.values
+        guard let values = values else { return [] }
         var out: [ByDay] = []
         for v in values {
             if let bd = Self.parseByDay(v) { out.append(bd) }
