@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M6 (writer and validation) — done locally, pending CI.
-- **Last done (committed, green):** M5 recurrence complete (1275755). All 35 RFC 5545 §3.8.5.3 examples + 214 RRULE + 3 SET vectors pass; counts in STATUS.md. 180 tests, CI green.
-- **Next step:** M7 interop corpus (>=20 real-world-shaped calendars that parse + round-trip).
+- **Current milestone:** M7 (interop corpus)
+- **Last done (committed, green):** M6 writer + validation (67a9d9b). CalendarBuilder (fluent, reference-type) + CalendarValidator (table-driven RFC 5545 rules + cross-rules); 29 validator + 11 builder tests, one per rule. 216 tests, CI green.
+- **Next step:** M7 — corpus of >=20 real-world-shaped calendars (Google/Apple/Outlook exports, hand-written with fake data) that parse and round-trip.
 - **Blocked on:** nothing.
 
 ## M6 writer + validation — current state (2026-12-03)
