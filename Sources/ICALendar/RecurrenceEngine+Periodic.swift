@@ -377,6 +377,7 @@ extension RecurrenceEngine {
             state.pDay = day; state.pWeekday = weekday
             state.periodCursor = 0
         }
+        state.gaveUp = true
         return nil
     }
 

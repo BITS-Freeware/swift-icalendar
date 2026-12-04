@@ -91,7 +91,7 @@ extension RecurrenceEngine {
                 return occ
             }
             // All times in the current timeset emitted; advance the clock.
-            if !subAdvanceClock(&state, interval: r.interval,
+            if !subAdvanceClock(&state, interval: r_interval(),
                                 hasByHour: hasByHour, hasByMinute: hasByMinute,
                                 hasBySecond: hasBySecond,
                                 byHourSet: byHourSet, byMinuteSet: byMinuteSet,
@@ -108,6 +108,7 @@ extension RecurrenceEngine {
             state.subFirstDay = false
             subNormalizeDay(&state)
         }
+        state.gaveUp = true
         return nil
     }
 

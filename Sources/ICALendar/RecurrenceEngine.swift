@@ -81,6 +81,9 @@ public struct RecurrenceEngine {
     /// Generates occurrences one at a time. `state` carries the position.
     /// Returns the next occurrence, or nil when the rule is exhausted.
     func next(state: inout ExpansionState) -> Occurrence? {
+        // A rule with out-of-range parts or that can never select a date
+        // has no occurrences; stop at once instead of scanning for them.
+        guard rule.isExpandable else { return nil }
         // Sub-daily frequencies step within/across days; daily and coarser
         // step by period and expand each period's date set.
         switch rule.freq {
@@ -93,6 +96,9 @@ public struct RecurrenceEngine {
 
     /// Mutable position for the expansion.
     struct ExpansionState {
+        /// Set when expansion stopped at the internal iteration cap rather
+        /// than because the rule ended (see `Occurrences.Iterator.gaveUp`).
+        var gaveUp = false
         var emitted = 0            // occurrences emitted so far (for COUNT)
         var periodIndex = 0        // which FREQ period we are on
         var periodCursor = 0       // index into the current period's candidates
@@ -123,6 +129,12 @@ public struct Occurrences: Sequence {
             self.engine = engine
             self.state = RecurrenceEngine.ExpansionState()
         }
+        /// True when the iterator returned `nil` because it hit the internal
+        /// iteration cap (a very sparse rule), not because the rule ended.
+        /// Check it after the sequence finishes to tell "no more
+        /// occurrences" from "gave up searching".
+        public var gaveUp: Bool { state.gaveUp }
+
         public mutating func next() -> Occurrence? {
             engine.next(state: &state)
         }

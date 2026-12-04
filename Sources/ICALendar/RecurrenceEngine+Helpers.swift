@@ -2,7 +2,13 @@
 
 extension RecurrenceEngine {
 
-    func r_interval() -> Int { max(1, rule.interval) }
+    /// INTERVAL clamped to `1...maxInterval`. A non-positive interval would
+    /// never advance, and an enormous one would overflow the date arithmetic;
+    /// intervals this large cannot produce a second occurrence in the
+    /// supported year range anyway.
+    func r_interval() -> Int { min(max(1, rule.interval), Self.maxInterval) }
+
+    static var maxInterval: Int { 100_000 }
 
     /// The DTSTART's month/day advanced by `months` months.
     func addMonths(_ year: Int, _ month: Int, _ months: Int) -> (Int, Int) {
