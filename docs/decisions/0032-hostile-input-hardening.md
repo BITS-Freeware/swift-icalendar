@@ -9,8 +9,8 @@ recursion) and silent acceptance of truncated or malformed calendars.
 - Digits are ASCII-only everywhere. Nesting is limited (default 256,
   configurable). Truncated, trailing and colon-less input throws.
 - The recurrence engine stays non-throwing for source compatibility. It
-  clamps INTERVAL to 1...100000 and yields nothing for invalid or
-  unsatisfiable rules; `Recur.validate()` is the throwing check, and
+  treats a non-positive INTERVAL as 1, stops after year 9999, and yields
+  nothing for invalid rules or rules with no match in a 400-year cycle; `Recur.validate()` is the throwing check, and
   `Occurrences.Iterator.gaveUp` reports the iteration cap.
 - VTIMEZONE: yearly rules honor DTSTART and UNTIL. Only the first BYMONTH
   and the first BYDAY are used; COUNT and RDATE-only rules are not modelled.
