@@ -37,6 +37,8 @@ public struct RecurrenceEngine: Sendable {
     public let start: ICalDateTime
     /// The zone, when the rule is anchored to one (UTC DTSTART, or a TZID).
     public let zone: ResolvedZone?
+    /// `rule.isExpandable`, computed once rather than on every `next`.
+    let isExpandable: Bool
 
     /// Builds an engine from a rule and a DTSTART.
     ///
@@ -48,6 +50,7 @@ public struct RecurrenceEngine: Sendable {
     public init(rule: Recur, dtstart: ICalDateTime, zone: ResolvedZone? = nil) {
         self.rule = rule
         self.zone = zone
+        self.isExpandable = rule.isExpandable
         if dtstart.kind == .utc, let z = zone {
             // Convert the UTC instant to the zone's local wall clock.
             let local = z.local(fromUTC: foundationDate(dtstart))
@@ -83,7 +86,7 @@ public struct RecurrenceEngine: Sendable {
     func next(state: inout ExpansionState) -> Occurrence? {
         // A rule with out-of-range parts or that can never select a date
         // has no occurrences; stop at once instead of scanning for them.
-        guard rule.isExpandable else { return nil }
+        guard isExpandable else { return nil }
         // Sub-daily frequencies step within/across days; daily and coarser
         // step by period and expand each period's date set.
         switch rule.freq {
