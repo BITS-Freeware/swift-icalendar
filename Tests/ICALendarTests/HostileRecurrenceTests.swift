@@ -44,6 +44,17 @@ final class HostileRecurrenceTests: XCTestCase {
         XCTAssertNoThrow(try Recur.parse("FREQ=MONTHLY;BYDAY=-1FR;BYSETPOS=-1;BYMONTHDAY=-31")!.validate())
     }
 
+    func testExtremeSignedByPartsDoNotTrap() {
+        let parts = ["BYMONTHDAY", "BYYEARDAY", "BYWEEKNO", "BYSETPOS"]
+        for part in parts {
+            for v in ["-9223372036854775808", "9223372036854775807"] {
+                let r = "FREQ=YEARLY;\(part)=\(v)"
+                XCTAssertThrowsError(try Recur.parse(r)!.validate(), r)
+                XCTAssertTrue(first(r).isEmpty, r)
+            }
+        }
+    }
+
     func testBySetPosZeroYieldsNothing() {
         XCTAssertTrue(first("FREQ=MONTHLY;BYDAY=MO,TU;BYSETPOS=0").isEmpty)
     }
