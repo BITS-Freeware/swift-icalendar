@@ -110,6 +110,16 @@ final class HostileInputTests: XCTestCase {
         }
     }
 
+    func testEmptyComponentNameThrows() {
+        XCTAssertThrowsError(try ComponentParser.parse(["BEGIN:", "END:"])) {
+            XCTAssertEqual($0 as? ComponentError, .malformedLine("BEGIN:"))
+        }
+        let nested = ["BEGIN:VCALENDAR", "BEGIN:", "END:", "END:VCALENDAR"]
+        XCTAssertThrowsError(try ComponentParser.parse(nested)) {
+            XCTAssertEqual($0 as? ComponentError, .malformedLine("BEGIN:"))
+        }
+    }
+
     func testKeywordsAndNamesAreCaseInsensitive() throws {
         let text = "begin:vcalendar\r\nversion:2.0\r\nbegin:vevent\r\nsummary:x\r\nend:vevent\r\nend:vcalendar\r\n"
         let cal = try Calendar.parse(text)

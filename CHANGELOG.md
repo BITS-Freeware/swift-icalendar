@@ -39,8 +39,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed (behavior)
 - `Calendar.parse` now throws for a missing `END` (`unexpectedEnd`), content
-  after the calendar (`trailingContent`), a line with no colon
-  (`malformedLine`) and nesting deeper than 256 (`nestingTooDeep`); these
+  after the calendar (`trailingContent`), a line with no colon or a
+  `BEGIN:` with no component name (`malformedLine`) and nesting deeper than 256 (`nestingTooDeep`); these
   inputs were previously accepted silently or crashed.
 - BYDAY ordinals outside 1...53 are invalid: `Recur.byDay` drops the token
   and the rule expands to nothing.

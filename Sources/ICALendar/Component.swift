@@ -71,7 +71,8 @@ public enum ComponentError: Error, Equatable, Sendable {
     case nestingTooDeep(limit: Int)
     /// A non-blank content line follows the end of the top-level component.
     case trailingContent
-    /// A content line has no `:` separating name from value.
+    /// A content line has no `:` separating name from value, or a `BEGIN:`
+    /// line names no component.
     case malformedLine(String)
 }
 
@@ -89,13 +90,15 @@ public enum ComponentParser {
     /// - Throws: `ComponentError.unexpectedEnd` if the input stops before
     ///   the matching `END`, `.trailingContent` if anything but blank lines
     ///   follows it, `.nestingTooDeep` past `maxDepth`, and
-    ///   `.malformedLine` for a non-blank line with no `:`.
+    ///   `.malformedLine` for a non-blank line with no `:` or a `BEGIN:`
+    ///   line with no component name.
     public static func parse(_ lines: [String], maxDepth: Int = defaultMaxDepth) throws -> Component {
         var i = 0
         while i < lines.count, lines[i].isEmpty { i += 1 }
         guard i < lines.count, let name = value(of: lines[i], afterKeyword: "BEGIN:") else {
             throw ComponentError.missingBegin
         }
+        guard !name.isEmpty else { throw ComponentError.malformedLine(lines[i]) }
         i += 1
         let root = try parseBody(name: name.uppercased(), lines: lines, from: &i,
                                  depth: 1, maxDepth: maxDepth)
@@ -122,6 +125,7 @@ public enum ComponentParser {
         while i < lines.count {
             let line = lines[i]
             if let subName = value(of: line, afterKeyword: "BEGIN:") {
+                guard !subName.isEmpty else { throw ComponentError.malformedLine(line) }
                 i += 1
                 let sub = try parseBody(name: subName.uppercased(), lines: lines, from: &i,
                                         depth: depth + 1, maxDepth: maxDepth)
