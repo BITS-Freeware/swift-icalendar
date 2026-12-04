@@ -3,6 +3,36 @@
 All notable changes to swift-icalendar are listed here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- Parsers no longer trap on non-ASCII "digits" (`ICalTime`, `ICalUTCOffset`,
+  BYDAY in rules and VTIMEZONE); `ICalDate` and `ICalDuration` now reject them.
+- A VTIMEZONE with a DTSTART after 2100 no longer traps.
+- `INTERVAL` of 0, negative or huge values, and out-of-range BYDAY ordinals,
+  no longer trap or stall the recurrence engine.
+- Impossible rules (e.g. `BYMONTH=2;BYMONTHDAY=31`) return no occurrences
+  immediately instead of after about a second of CPU.
+- VTIMEZONE yearly rules respect DTSTART and UNTIL.
+- Component names and property names are case-insensitive (normalized to
+  upper case).
+
+### Changed (behavior)
+- `Calendar.parse` now throws for a missing `END` (`unexpectedEnd`), content
+  after the calendar (`trailingContent`), a line with no colon
+  (`malformedLine`) and nesting deeper than 256 (`nestingTooDeep`); these
+  inputs were previously accepted silently or crashed.
+- BYDAY ordinals outside 1...53 are invalid and the token is dropped.
+- Rules with out-of-range BY* values (including `BYSETPOS=0`) produce no
+  occurrences.
+
+### Added
+- `Calendar.parse(_:maxDepth:)`, `ComponentParser.parse(_:maxDepth:)`.
+- `Recur.validate()` and `RecurError`.
+- `Occurrences.Iterator.gaveUp`.
+- `Sendable` conformances on the public value types.
+- CI job on the Swift 5.10 floor; NOTICE for the vendored dateutil vectors.
+
 ## [0.1.0] - 2026-12-03
 
 First tagged release.
