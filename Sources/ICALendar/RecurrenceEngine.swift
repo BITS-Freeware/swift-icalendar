@@ -109,7 +109,10 @@ public struct RecurrenceEngine: Sendable {
         var subTimeset: [ICalTime] = []    // current day's timeset (after BYSETPOS)
         var subTimesetCursor = 0           // index into subTimeset
         var subFirstDay = true             // apply >= DTSTART filter on first day
+        var subStarted = false             // clock initialized from DTSTART
         // Periodic (DAILY/WEEKLY/MONTHLY/YEARLY) wall-clock cursor.
+        var pStarted = false               // cursor initialized from DTSTART
+        var emptyPeriods = 0               // consecutive periods with no candidate
         var pYear = 0, pMonth = 0, pDay = 0
         var pWeekday = 0
         var pInfo = PeriodicInfo()

@@ -93,18 +93,25 @@ extension Recur {
         !byHour.isEmpty || !byMinute.isEmpty || !bySecond.isEmpty
     }
 
-    /// Parses a single BYDAY token such as `MO`, `1MO`, `-1FR`, `20MO`.
-    /// Returns nil for invalid tokens.
+    /// Parses a single BYDAY token such as `MO`, `1MO`, `+1MO`, `-1FR`,
+    /// `20MO`. Returns nil for invalid tokens.
     static func parseByDay(_ token: String) -> ByDay? {
         var s = token
         var negative = false
-        if s.hasPrefix("-") { negative = true; s = String(s.dropFirst()) }
+        var signed = false
+        if s.hasPrefix("-") || s.hasPrefix("+") {
+            signed = true
+            negative = s.hasPrefix("-")
+            s = String(s.dropFirst())
+        }
         var digits = ""
         while let f = s.first, f.isASCII, f.isNumber {
-            digits.append(s.first!)
+            digits.append(f)
             s = String(s.dropFirst())
         }
         var ordinal: Int?
+        // A sign needs an ordinal after it (RFC 5545 `weekdaynum`).
+        if signed && digits.isEmpty { return nil }
         if !digits.isEmpty {
             // RFC 5545: the ordinal is 1...53 (a sign is allowed); anything
             // else (zero, out of range, too many digits) is invalid.

@@ -6,7 +6,7 @@ extension RecurrenceEngine {
     func buildPeriodCandidates(
         year: Int, month: Int, day: Int, weekday: Int,
         info: inout PeriodicInfo, r: Recur, wkst: Int,
-        byWeekdaySet: Set<Int>, hasAnyByDay: Bool,
+        byWeekdaySet: Set<Int>, plainWeekdaySet: Set<Int>, hasAnyByDay: Bool,
         byMonthSet: Set<Int>, byMonthDaySet: Set<Int>, hasByMonthDay: Bool,
         byYearDaySet: Set<Int>, hasByYearDay: Bool,
         bySetPos: [Int], hasBySetPos: Bool, timeset: [ICalTime]
@@ -44,7 +44,8 @@ extension RecurrenceEngine {
 
         // Filter the dayset against the day-level BY* parts.
         //
-        // Mirrors the reference (python-dateutil) exactly. Different BY*
+        // Mirrors the reference (python-dateutil), except that mixed ordinal
+        // and plain BYDAY values are a union (see below). Different BY*
         // parts are ANDed (a day is dropped if ANY present part rejects it).
         // DTSTART defaults are already folded into byMonthSet / byMonthDaySet
         // / byWeekdaySet by the caller (applied only when no day-level part
@@ -55,8 +56,14 @@ extension RecurrenceEngine {
             var drop = false
             if !byMonthSet.isEmpty && !byMonthSet.contains(info.mmask[i]) { drop = true }
             if let wnomask = info.wnomask, wnomask[i] == 0 { drop = true }
-            if hasAnyByDay && !byWeekdaySet.contains(info.wdaymask[i]) { drop = true }
-            if let nwdaymask = info.nwdaymask, nwdaymask[i] == 0 { drop = true }
+            if let nwdaymask = info.nwdaymask {
+                // Ordinal BYDAY (MONTHLY/YEARLY): BYDAY values are
+                // alternatives, so a day matches an ordinal weekday or a
+                // plain one. (The reference intersects the two instead.)
+                if nwdaymask[i] == 0 && !plainWeekdaySet.contains(info.wdaymask[i]) { drop = true }
+            } else if hasAnyByDay && !byWeekdaySet.contains(info.wdaymask[i]) {
+                drop = true
+            }
             if hasByMonthDay {
                 let pos = info.mdaymask[i]
                 let neg = info.nmdaymask[i]

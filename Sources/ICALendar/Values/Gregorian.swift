@@ -28,7 +28,9 @@ public enum Gregorian {
         let doy = (153 * mp + 2) / 5 + day - 1
         let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
         let days = era * 146097 + doe - 719468 // days since 1970-01-01
-        return (days + 4) % 7 // 1970-01-01 was a Thursday; 0 = Sunday
+        // 1970-01-01 was a Thursday; 0 = Sunday. Floored modulo: `days` is
+        // negative before 1970.
+        return ((days + 4) % 7 + 7) % 7
     }
 
     /// The ordinal day of the year (1...365/366) for a Gregorian date.

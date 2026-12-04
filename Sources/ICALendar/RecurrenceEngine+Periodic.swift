@@ -30,8 +30,10 @@ extension RecurrenceEngine {
         var mrange: [Int] = []     // cumulative month-start day-of-year (13)
         var wnomask: [Int]?        // 1 if day is in a selected BYWEEKNO week
         var nwdaymask: [Int]?      // 1 if day is an ordinal BYDAY match
-        var lastYear = -1
-        var lastMonth = -1
+        // Not yet built. Not -1: a WEEKLY cursor anchored before 0000-01-01
+        // lies in year -1.
+        var lastYear = Int.min
+        var lastMonth = Int.min
     }
 
     /// Rebuilds the year masks when `year` changes, and the ordinal-weekday
@@ -71,7 +73,7 @@ extension RecurrenceEngine {
                 let d = k + 1
                 info.mmask[i] = 1
                 info.mdaymask[i] = d
-                info.nmdaymask[i] = d - 31
+                info.nmdaymask[i] = d - 32 // January: d - 31 - 1
                 info.wdaymask[i] = Gregorian.dayOfWeek(year: year + 1, month: 1, day: d)
             }
 
@@ -173,12 +175,16 @@ extension RecurrenceEngine {
                     let last = last0 - 1
                     for (wday, n) in byNWeekday {
                         var i: Int
+                        // An ordinal past the range's length selects nothing;
+                        // stop before indexing outside the masks.
                         if n < 0 {
                             i = last + (n + 1) * 7
+                            guard i >= first else { continue }
                             // Reference uses Python's floored % (non-negative).
                             i -= flooredMod(info.wdaymask[i] - wday, 7)
                         } else {
                             i = first + (n - 1) * 7
+                            guard i <= last else { continue }
                             i += (7 - info.wdaymask[i] + wday) % 7
                         }
                         if i >= first && i <= last { nwdaymask[i] = 1 }
@@ -217,6 +223,8 @@ extension RecurrenceEngine {
         // defaults into the sets, so the filter below just checks the
         // (possibly-defaulted) sets and never adds a separate default check.
         var byWeekdaySet = Set(r.byDay.map { $0.weekday })
+        // Weekdays without an ordinal: alternatives to the ordinal ones.
+        let plainWeekdaySet = Set(r.byDay.filter { $0.ordinal == nil }.map { $0.weekday })
         var byMonthSet = Set(r.byMonth)
         var byMonthDaySet = Set(r.byMonthDay)
         let byYearDaySet = Set(r.byYearDay)
@@ -260,7 +268,8 @@ extension RecurrenceEngine {
         }
 
         // Initialize the cursor to the start of DTSTART's period, once.
-        if state.pYear == 0 {
+        if !state.pStarted {
+            state.pStarted = true
             state.pYear = start.date.year
             state.pMonth = start.date.month
             state.pDay = start.date.day
@@ -298,6 +307,8 @@ extension RecurrenceEngine {
                 state.pDay = day; state.pWeekday = weekday
                 return nil
             }
+            // Past the last representable year: exhausted (also on later calls).
+            if year > Self.maxYear { return nil }
 
             // Rebuild the period's candidate list when we are at a fresh
             // period (cursor at the start of the list).
@@ -305,7 +316,7 @@ extension RecurrenceEngine {
                 state.candidates = buildPeriodCandidates(
                     year: year, month: month, day: day, weekday: weekday,
                     info: &info, r: r, wkst: wkst,
-                    byWeekdaySet: byWeekdaySet, hasAnyByDay: hasAnyByDay,
+                    byWeekdaySet: byWeekdaySet, plainWeekdaySet: plainWeekdaySet, hasAnyByDay: hasAnyByDay,
                     byMonthSet: byMonthSet, byMonthDaySet: byMonthDaySet, hasByMonthDay: hasByMonthDay,
                     byYearDaySet: byYearDaySet, hasByYearDay: hasByYearDay,
                     bySetPos: bySetPos, hasBySetPos: hasBySetPos, timeset: timeset)
@@ -333,16 +344,19 @@ extension RecurrenceEngine {
                 continue
             }
 
-            // Period exhausted: advance the cursor to the next period.
+            // Period exhausted. The candidates of a period depend only on its
+            // position in the 400-year Gregorian cycle, so a full cycle of
+            // empty periods proves that no later period has any.
+            state.emptyPeriods = state.candidates.isEmpty ? state.emptyPeriods + 1 : 0
+            if state.emptyPeriods >= Self.periodsPerGregorianCycle(r.freq) {
+                state.pInfo = info
+                return nil
+            }
+
+            // Advance the cursor to the next period.
             switch r.freq {
             case .yearly:
                 year += interval
-                if year > 9999 {
-                    state.pInfo = info; state.pYear = year; state.pMonth = month
-                    state.pDay = day; state.pWeekday = weekday
-                    return nil
-                }
-                rebuildPeriodic(&info, year: year, month: month)
             case .monthly:
                 month += interval
                 if month > 12 {
@@ -351,31 +365,29 @@ extension RecurrenceEngine {
                     month = mod
                     year += div
                     if month == 0 { month = 12; year -= 1 }
-                    if year > 9999 {
-                        state.pInfo = info; state.pYear = year; state.pMonth = month
-                        state.pDay = day; state.pWeekday = weekday
-                        return nil
-                    }
                 }
-                rebuildPeriodic(&info, year: year, month: month)
             case .weekly:
                 // Cursor is at the wkst day; advance by interval weeks.
                 day += interval * 7
                 weekday = wkst
                 normalizeCursor(&year, &month, &day)
-                // Mirror the reference's fixday path: refresh the per-year
-                // masks when the cursor overflowed into a new month/year.
-                rebuildPeriodic(&info, year: year, month: month)
             case .daily:
                 day += interval
                 normalizeCursor(&year, &month, &day)
-                rebuildPeriodic(&info, year: year, month: month)
             default:
                 break
             }
-            state.pInfo = info; state.pYear = year; state.pMonth = month
+            state.pYear = year; state.pMonth = month
             state.pDay = day; state.pWeekday = weekday
             state.periodCursor = 0
+            if year > Self.maxYear {
+                state.pInfo = info
+                return nil
+            }
+            // Refresh the per-year masks (mirrors the reference's fixday path
+            // when a weekly or daily cursor crosses into a new month or year).
+            rebuildPeriodic(&info, year: year, month: month)
+            state.pInfo = info
         }
         state.gaveUp = true
         return nil

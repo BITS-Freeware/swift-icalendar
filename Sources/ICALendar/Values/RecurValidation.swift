@@ -34,12 +34,13 @@ extension Recur {
     }
 
     private func validateStructure() throws {
-        func check(_ name: String, _ range: ClosedRange<Int>, signed: Bool = false, nonZero: Bool = false) throws {
+        // `signed` also allows the negated range (the ranges never include 0).
+        // Compared without `abs`, which traps on `Int.min`.
+        func check(_ name: String, _ range: ClosedRange<Int>, signed: Bool = false) throws {
             for v in part(name)?.values ?? [] {
                 guard let n = Int(v) else { throw RecurError.valueOutOfRange(part: name, value: v) }
-                let magnitude = signed ? abs(n) : n
-                let ok = signed ? (n != 0 && range.contains(magnitude)) : range.contains(n)
-                guard ok, !(nonZero && n == 0) else {
+                let negativeOK = signed && n <= -range.lowerBound && n >= -range.upperBound
+                guard range.contains(n) || negativeOK else {
                     throw RecurError.valueOutOfRange(part: name, value: v)
                 }
             }
