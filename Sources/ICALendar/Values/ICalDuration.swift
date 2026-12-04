@@ -58,9 +58,9 @@ public struct ICalDuration: Equatable, CustomStringConvertible {
                 i = s.index(after: i)
                 continue
             }
-            guard c.isNumber else { return nil }
+            guard c.isASCII, c.isNumber else { return nil }
             var num = ""
-            while i < s.endIndex, s[i].isNumber {
+            while i < s.endIndex, s[i].isASCII, s[i].isNumber {
                 num.append(s[i])
                 i = s.index(after: i)
             }
@@ -114,10 +114,10 @@ public struct ICalUTCOffset: Equatable, CustomStringConvertible {
         else if s.hasPrefix("-") { sign = -1; s = String(s.dropFirst()) }
         else { return nil }
         let c = Array(s)
-        guard c.count == 4 || c.count == 6, c.allSatisfy({ $0.isNumber }) else { return nil }
-        let h = Int(String(c[0...1]))!
-        let m = Int(String(c[2...3]))!
-        let sec = c.count == 6 ? Int(String(c[4...5]))! : 0
+        guard c.count == 4 || c.count == 6, c.allSatisfy({ $0.isASCII && $0.isNumber }),
+              let h = Int(String(c[0...1])),
+              let m = Int(String(c[2...3])),
+              let sec = c.count == 6 ? Int(String(c[4...5])) : 0 else { return nil }
         guard h <= 23, m <= 59, sec <= 59 else { return nil }
         return ICalUTCOffset(seconds: sign * (h * 3600 + m * 60 + sec))
     }

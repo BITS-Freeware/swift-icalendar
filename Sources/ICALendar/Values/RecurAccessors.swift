@@ -100,13 +100,15 @@ extension Recur {
         var negative = false
         if s.hasPrefix("-") { negative = true; s = String(s.dropFirst()) }
         var digits = ""
-        while s.first?.isNumber == true {
+        while let f = s.first, f.isASCII, f.isNumber {
             digits.append(s.first!)
             s = String(s.dropFirst())
         }
         var ordinal: Int?
         if !digits.isEmpty {
-            guard let n = Int(digits) else { return nil }
+            // RFC 5545: the ordinal is 1...53 (a sign is allowed); anything
+            // else (zero, out of range, too many digits) is invalid.
+            guard digits.count <= 3, let n = Int(digits), (1...53).contains(n) else { return nil }
             ordinal = negative ? -n : n
         }
         guard s.count == 2, let wd = weekdayIndex(s) else { return nil }

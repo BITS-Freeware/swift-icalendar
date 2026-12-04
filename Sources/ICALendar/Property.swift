@@ -53,7 +53,8 @@ public enum PropertyParser {
         // Property name: up to the first ';'.
         var i = 0
         while i < head.count && head[i] != ";" { i += 1 }
-        let name = String(String.UnicodeScalarView(head[0..<i]))
+        // Property names are case-insensitive (RFC 5545 3.1); normalize.
+        let name = String(String.UnicodeScalarView(head[0..<i])).uppercased()
 
         var parameters: [Property.Parameter] = []
         while i < head.count {

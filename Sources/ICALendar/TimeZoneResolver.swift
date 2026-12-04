@@ -165,9 +165,13 @@ struct VTimezoneTable {
 
         var table: [(Date, Int)] = []
         let minYear = rules.map { $0.dtstart.date.year }.min() ?? 1970
-        for year in minYear...2100 {
+        for year in minYear...max(minYear, 2100) where year <= 2100 {
             for rule in rules {
                 guard let local = Self.localTransition(rule: rule, inYear: year) else { continue }
+                // A recurring rule never fires before its DTSTART or after
+                // its UNTIL (compared on the local wall clock).
+                if rule.rrule != nil, local < rule.dtstart { continue }
+                if let until = rule.rrule?.until, local > until { continue }
                 // The transition's UTC instant is the local wall time
                 // interpreted in the offset that was in effect before the
                 // transition (TZOFFSETFROM).
@@ -242,18 +246,8 @@ struct VTimezoneTable {
     }
 
     private static func parseByDay(_ token: String) -> (n: Int?, weekday: Int)? {
-        var s = token
-        var negative = false
-        if s.hasPrefix("-") { negative = true; s = String(s.dropFirst()) }
-        var digits = ""
-        while s.first?.isNumber == true {
-            digits.append(s.first!)
-            s = String(s.dropFirst())
-        }
-        var n: Int?
-        if !digits.isEmpty { n = (negative ? -1 : 1) * Int(digits)! }
-        guard s.count == 2, let wd = Self.weekdayIndex(s) else { return nil }
-        return (n, wd)
+        guard let bd = Recur.parseByDay(token) else { return nil }
+        return (bd.ordinal, bd.weekday)
     }
 
     private static func weekdayIndex(_ s: String) -> Int? {

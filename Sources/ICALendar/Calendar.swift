@@ -7,9 +7,15 @@ public struct Calendar: Equatable {
     }
 
     /// Parses a full iCalendar document (a single `VCALENDAR` block).
-    public static func parse(_ text: String) throws -> Calendar {
+    ///
+    /// - Parameter maxDepth: the maximum component nesting depth; deeper
+    ///   input throws `ComponentError.nestingTooDeep`.
+    /// - Throws: `ComponentError` for a missing `END` (truncated input),
+    ///   trailing content (for example a second `VCALENDAR`), malformed
+    ///   lines or excessive nesting.
+    public static func parse(_ text: String, maxDepth: Int = ComponentParser.defaultMaxDepth) throws -> Calendar {
         let lines = Unfold.unfold(text)
-        let root = try ComponentParser.parse(lines)
+        let root = try ComponentParser.parse(lines, maxDepth: maxDepth)
         guard root.name == "VCALENDAR" else {
             throw ComponentError.mismatchedEnd(root.name)
         }

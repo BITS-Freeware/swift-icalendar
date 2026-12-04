@@ -27,7 +27,7 @@ public struct ICalDate: Equatable, Comparable, Hashable, CustomStringConvertible
         func digits(_ n: Int) -> Int? {
             var v = 0
             for _ in 0..<n {
-                guard let c = it.next(), c.isNumber, let n = c.wholeNumberValue else { return nil }
+                guard let c = it.next(), c.isASCII, c.isNumber, let n = c.wholeNumberValue else { return nil }
                 v = v * 10 + n
             }
             return v
@@ -80,10 +80,10 @@ public struct ICalTime: Equatable, Comparable, Hashable, CustomStringConvertible
     public static func parse(_ text: String) -> ICalTime? {
         guard text.count == 6 else { return nil }
         let s = Array(text)
-        guard s.allSatisfy({ $0.isNumber }) else { return nil }
-        let h = Int(String(s[0...1]))!
-        let m = Int(String(s[2...3]))!
-        let sec = Int(String(s[4...5]))!
+        guard s.allSatisfy({ $0.isASCII && $0.isNumber }),
+              let h = Int(String(s[0...1])),
+              let m = Int(String(s[2...3])),
+              let sec = Int(String(s[4...5])) else { return nil }
         guard h <= 23, m <= 59, sec <= 59 else { return nil }
         return ICalTime(hour: h, minute: m, second: sec)
     }
