@@ -13,8 +13,15 @@ public struct Calendar: Sendable, Equatable {
     /// - Throws: `ComponentError` for a missing `END` (truncated input),
     ///   trailing content (for example a second `VCALENDAR`), malformed
     ///   lines or excessive nesting.
+    ///
+    /// One leading byte order mark (U+FEFF), as some producers write, is
+    /// ignored.
     public static func parse(_ text: String, maxDepth: Int = ComponentParser.defaultMaxDepth) throws -> Calendar {
-        let lines = Unfold.unfold(text)
+        var body = Substring(text)
+        if body.unicodeScalars.first == "\u{FEFF}" {
+            body = Substring(body.unicodeScalars.dropFirst())
+        }
+        let lines = Unfold.unfold(String(body))
         let root = try ComponentParser.parse(lines, maxDepth: maxDepth)
         guard root.name == "VCALENDAR" else {
             throw ComponentError.mismatchedEnd(root.name)

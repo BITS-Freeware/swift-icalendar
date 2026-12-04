@@ -168,14 +168,18 @@ struct VTimezoneTable {
         for year in minYear...max(minYear, 2100) where year <= 2100 {
             for rule in rules {
                 guard let local = Self.localTransition(rule: rule, inYear: year) else { continue }
-                // A recurring rule never fires before its DTSTART or after
-                // its UNTIL (compared on the local wall clock).
+                // A recurring rule never fires before its DTSTART (local wall
+                // clock).
                 if rule.rrule != nil, local < rule.dtstart { continue }
-                if let until = rule.rrule?.until, local > until { continue }
                 // The transition's UTC instant is the local wall time
                 // interpreted in the offset that was in effect before the
                 // transition (TZOFFSETFROM).
                 let utc = wallClockEpoch(local) - Double(rule.offsetFrom)
+                // Nor after its UNTIL, which RFC 5545 requires in UTC here:
+                // compare instants. A floating UNTIL is a local wall time.
+                if let until = rule.rrule?.until {
+                    if until.kind == .utc ? utc > wallClockEpoch(until) : local > until { continue }
+                }
                 table.append((Date(timeIntervalSince1970: utc), rule.offsetTo))
             }
         }
@@ -192,26 +196,22 @@ struct VTimezoneTable {
             guard base.date.year == year else { return nil }
             return base
         }
+        // An out-of-range part never fires; Foundation (corelibs) traps on a
+        // month far outside 1...12, so it must not reach `dow`.
+        guard rrule.isExpandable else { return nil }
         let byMonth = rrule.part("BYMONTH")?.values.compactMap { Int($0) } ?? [base.date.month]
-        let byDay = rrule.part("BYDAY")?.values
-        if let byDay = byDay, !byDay.isEmpty {
-            return Self.nthWeekday(year: year, month: byMonth.first ?? base.date.month,
-                                    byDay: byDay, time: base.time)
-        }
         let month = byMonth.first ?? base.date.month
+        guard (1...12).contains(month) else { return nil }
+        if let byDay = rrule.part("BYDAY")?.values, !byDay.isEmpty {
+            return Self.nthWeekday(year: year, month: month, byDay: byDay, time: base.time)
+        }
         let day = min(base.date.day, Self.daysInMonth(year: year, month: month))
         return ICalDateTime(date: ICalDate(year: year, month: month, day: day),
                              time: base.time, kind: .floating)
     }
 
     private static func daysInMonth(year: Int, month: Int) -> Int {
-        switch month {
-        case 1, 3, 5, 7, 8, 10, 12: return 31
-        case 4, 6, 9, 11: return 30
-        default:
-            let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
-            return leap ? 29 : 28
-        }
+        Gregorian.daysInMonth(year: year, month: month)
     }
 
     /// Finds the local time of the `n`th weekday in a month. A positive `n`
@@ -250,26 +250,10 @@ struct VTimezoneTable {
         return (bd.ordinal, bd.weekday)
     }
 
-    private static func weekdayIndex(_ s: String) -> Int? {
-        switch s.uppercased() {
-        case "SU": return 0
-        case "MO": return 1
-        case "TU": return 2
-        case "WE": return 3
-        case "TH": return 4
-        case "FR": return 5
-        case "SA": return 6
-        default: return nil
-        }
-    }
-
-    /// Day of week (0=Sunday) for a Gregorian date.
+    /// Day of week (0=Sunday), from pure Gregorian math: a Foundation
+    /// calendar per call made the transition table slow to build.
     private static func dow(year: Int, month: Int, day: Int) -> Int {
-        var comps = DateComponents()
-        comps.year = year; comps.month = month; comps.day = day
-        let cal = Foundation.Calendar(identifier: .gregorian)
-        guard let d = cal.date(from: comps) else { return 0 }
-        return (cal.component(.weekday, from: d) - 1 + 7) % 7
+        Gregorian.dayOfWeek(year: year, month: month, day: day)
     }
 
     /// The offset in effect at a UTC instant.

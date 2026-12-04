@@ -68,7 +68,8 @@ public enum PropertyParser {
                 var vals: [String] = []
                 var val: [Unicode.Scalar] = []
                 var inQuotes = false
-                while i < head.count && head[i] != ";" {
+                // A quoted value may contain ';' (and ',' and ':').
+                while i < head.count && (inQuotes || head[i] != ";") {
                     let vc = head[i]
                     if vc == "\"" {
                         inQuotes.toggle()
