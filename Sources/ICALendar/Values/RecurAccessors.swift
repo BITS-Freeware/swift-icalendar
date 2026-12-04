@@ -3,7 +3,7 @@
 extension Recur {
     /// A parsed BYDAY value: an optional ordinal (e.g. `1`, `-1`) and a
     /// weekday (0 = Sunday ... 6 = Saturday).
-    public struct ByDay: Equatable {
+    public struct ByDay: Equatable, Sendable {
         public let ordinal: Int?
         public let weekday: Int
         public init(ordinal: Int?, weekday: Int) {

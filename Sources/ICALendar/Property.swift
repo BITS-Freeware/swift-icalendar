@@ -3,8 +3,8 @@
 /// Parameters may carry a value (`NAME=VALUE`) or be bare (`NAME`). A
 /// parameter value may be quoted or unquoted and may be multi-valued
 /// (`NAME=V1,V2`).
-public struct Property: Equatable {
-    public struct Parameter: Equatable, CustomStringConvertible {
+public struct Property: Sendable, Equatable {
+    public struct Parameter: Sendable, Equatable, CustomStringConvertible {
         public let name: String
         /// The parameter value(s). Empty when the parameter is bare.
         public let values: [String]

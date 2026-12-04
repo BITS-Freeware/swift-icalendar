@@ -2,8 +2,8 @@
 ///
 /// This type parses and serializes the RRULE value. Recurrence expansion
 /// (producing the actual dates) is a separate concern (M5).
-public struct Recur: Equatable, CustomStringConvertible {
-    public enum Freq: String, Equatable, CaseIterable {
+public struct Recur: Sendable, Equatable, CustomStringConvertible {
+    public enum Freq: String, Equatable, CaseIterable, Sendable {
         case secondly = "SECONDLY"
         case minutely = "MINUTELY"
         case hourly = "HOURLY"
@@ -14,7 +14,7 @@ public struct Recur: Equatable, CustomStringConvertible {
     }
 
     /// A single rule part and its (possibly multi-valued) value.
-    public struct Part: Equatable, CustomStringConvertible {
+    public struct Part: Equatable, CustomStringConvertible, Sendable {
         public let name: String
         public let values: [String]
         public var description: String {

@@ -1,5 +1,5 @@
 /// A calendar date: `YYYYMMDD` (RFC 5545 3.3.4).
-public struct ICalDate: Equatable, Comparable, Hashable, CustomStringConvertible {
+public struct ICalDate: Sendable, Equatable, Comparable, Hashable, CustomStringConvertible {
     public let year: Int
     public let month: Int
     public let day: Int
@@ -48,7 +48,7 @@ public struct ICalDate: Equatable, Comparable, Hashable, CustomStringConvertible
 }
 
 /// A calendar time: `HHMMSS` (RFC 5545 3.3.6).
-public struct ICalTime: Equatable, Comparable, Hashable, CustomStringConvertible {
+public struct ICalTime: Sendable, Equatable, Comparable, Hashable, CustomStringConvertible {
     public let hour: Int
     public let minute: Int
     public let second: Int
@@ -90,7 +90,7 @@ public struct ICalTime: Equatable, Comparable, Hashable, CustomStringConvertible
 }
 
 /// How a DATE-TIME is anchored to a time zone.
-public enum ICalDateTimeKind: Equatable, Hashable {
+public enum ICalDateTimeKind: Sendable, Equatable, Hashable {
     /// A floating time: no time zone, local to wherever it is used.
     case floating
     /// A UTC time: serialized with a trailing `Z`.
@@ -100,7 +100,7 @@ public enum ICalDateTimeKind: Equatable, Hashable {
 /// A calendar date-time: `YYYYMMDDTHHMMSS` with an optional trailing `Z`
 /// (RFC 5545 3.3.5). A `TZID` parameter (not stored here) makes a
 /// non-`Z` value a time in that zone.
-public struct ICalDateTime: Equatable, Comparable, Hashable, CustomStringConvertible {
+public struct ICalDateTime: Sendable, Equatable, Comparable, Hashable, CustomStringConvertible {
     public let date: ICalDate
     public let time: ICalTime
     public let kind: ICalDateTimeKind

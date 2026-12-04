@@ -1,5 +1,5 @@
 /// A duration: `[-]P[nY][nM][nW][nD][T[nH][nM][nS]]` (RFC 5545 3.3.6).
-public struct ICalDuration: Equatable, CustomStringConvertible {
+public struct ICalDuration: Sendable, Equatable, CustomStringConvertible {
     public var isNegative: Bool
     public var years: Int
     public var months: Int
@@ -87,7 +87,7 @@ public struct ICalDuration: Equatable, CustomStringConvertible {
 }
 
 /// A UTC offset: `[+-]HHMM[SS]` (RFC 5545 3.3.8).
-public struct ICalUTCOffset: Equatable, CustomStringConvertible {
+public struct ICalUTCOffset: Sendable, Equatable, CustomStringConvertible {
     public let seconds: Int
 
     public init(seconds: Int) {
@@ -125,8 +125,8 @@ public struct ICalUTCOffset: Equatable, CustomStringConvertible {
 
 /// A period: `START/END` where each side is a DATE-TIME or a DURATION
 /// (RFC 5545 3.3.7).
-public struct ICalPeriod: Equatable, CustomStringConvertible {
-    public enum Bound: Equatable {
+public struct ICalPeriod: Sendable, Equatable, CustomStringConvertible {
+    public enum Bound: Equatable, Sendable {
         case dateTime(ICalDateTime)
         case duration(ICalDuration)
     }

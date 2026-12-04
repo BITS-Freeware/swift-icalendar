@@ -11,7 +11,7 @@
 
 /// A RECURRENCE-ID override: the original instance (`id`) is replaced by the
 /// instance at `dtstart`. Both are in the expansion's local wall-clock space.
-public struct RecurrenceOverride: Equatable {
+public struct RecurrenceOverride: Sendable, Equatable {
     public let id: ICalDateTime
     public let dtstart: ICalDateTime
 
@@ -25,7 +25,7 @@ public struct RecurrenceOverride: Equatable {
 /// the RRULE expansion plus RDATE additions, EXDATE exclusions, and
 /// RECURRENCE-ID overrides. Exposes a lazy chronological sequence and a range
 /// query, mirroring `RecurrenceEngine`.
-public struct RecurrenceSet {
+public struct RecurrenceSet: Sendable {
     /// The base DTSTART, as given (UTC or floating).
     public let dtstart: ICalDateTime
     /// The RRULE, when present. `nil` means a single instance.

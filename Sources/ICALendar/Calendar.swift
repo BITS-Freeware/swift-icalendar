@@ -1,5 +1,5 @@
 /// A complete iCalendar object: a `VCALENDAR` component (RFC 5545 3.6).
-public struct Calendar: Equatable {
+public struct Calendar: Sendable, Equatable {
     public var root: Component
 
     public init(root: Component) {

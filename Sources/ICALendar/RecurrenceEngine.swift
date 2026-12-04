@@ -5,7 +5,7 @@
 /// `utc` is the UTC instant, present when the rule is anchored to a time
 /// zone. Ordering is by the UTC instant when present, otherwise by the local
 /// wall clock.
-public struct Occurrence: Equatable, Comparable, CustomStringConvertible {
+public struct Occurrence: Sendable, Equatable, Comparable, CustomStringConvertible {
     public let local: ICalDateTime
     public let utc: ICalDateTime?
 
@@ -31,7 +31,7 @@ public struct Occurrence: Equatable, Comparable, CustomStringConvertible {
 /// using only `Gregorian` date math, so results are identical on every
 /// platform and run. A `ResolvedZone` may be supplied to anchor a UTC DTSTART
 /// to a local wall clock and to skip non-existent local times (DST gaps).
-public struct RecurrenceEngine {
+public struct RecurrenceEngine: Sendable {
     public let rule: Recur
     /// The DTSTART wall clock in the expansion's local space.
     public let start: ICalDateTime
@@ -117,7 +117,7 @@ public struct RecurrenceEngine {
 }
 
 /// A lazy, chronological sequence of occurrences for a `RecurrenceEngine`.
-public struct Occurrences: Sequence {
+public struct Occurrences: Sendable, Sequence {
     let engine: RecurrenceEngine
     public func makeIterator() -> Iterator {
         Iterator(engine: engine)

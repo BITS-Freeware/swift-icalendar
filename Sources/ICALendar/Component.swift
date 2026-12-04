@@ -3,9 +3,9 @@
 ///
 /// Items are kept in the order they appear so that a parsed calendar
 /// serializes back byte-for-byte (after normalization).
-public struct Component: Equatable {
+public struct Component: Sendable, Equatable {
     /// One entry in a component's body: either a property or a subcomponent.
-    public enum Item: Equatable {
+    public enum Item: Sendable, Equatable {
         case property(Property)
         case component(Component)
     }
@@ -61,7 +61,7 @@ public struct Component: Equatable {
 
 // MARK: - Parsing
 
-public enum ComponentError: Error, Equatable {
+public enum ComponentError: Error, Equatable, Sendable {
     case missingBegin
     case mismatchedEnd(String)
     /// The input ended before the named component's `END` line.

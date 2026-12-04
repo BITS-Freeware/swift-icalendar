@@ -118,3 +118,21 @@ final class HostileInputTests: XCTestCase {
         XCTAssertEqual(cal.root.component("VEVENT")?.property("SUMMARY")?.value, "x")
     }
 }
+
+/// Compile-time check that the public value types can cross concurrency
+/// domains.
+final class SendableConformanceTests: XCTestCase {
+    func testPublicValueTypesAreSendable() {
+        func requireSendable<T: Sendable>(_: T.Type) {}
+        requireSendable(ICALendar.Calendar.self)
+        requireSendable(Component.self)
+        requireSendable(Property.self)
+        requireSendable(Recur.self)
+        requireSendable(ICalDateTime.self)
+        requireSendable(ICalDuration.self)
+        requireSendable(Occurrence.self)
+        requireSendable(RecurrenceEngine.self)
+        requireSendable(ResolvedZone.self)
+        requireSendable(ComponentError.self)
+    }
+}

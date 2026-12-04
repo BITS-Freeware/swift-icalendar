@@ -1,5 +1,5 @@
 /// A problem found by `Recur.validate()`.
-public enum RecurError: Error, Equatable {
+public enum RecurError: Error, Equatable, Sendable {
     /// INTERVAL is not a positive integer.
     case invalidInterval(String)
     /// A BY* part holds a value that is not an integer, or is outside the

@@ -3,13 +3,13 @@ import Foundation
 /// A resolved time zone: knows the UTC offset at any instant and can turn a
 /// local wall-clock date-time into a UTC instant, handling DST gaps and
 /// overlaps per RFC 5545.
-public struct ResolvedZone {
+public struct ResolvedZone: Sendable {
     /// The UTC offset (seconds) in effect at the given UTC instant.
-    public let offsetAt: (Date) -> Int
+    public let offsetAt: @Sendable (Date) -> Int
     /// The identifier this zone was resolved from.
     public let identifier: String
 
-    init(identifier: String, offsetAt: @escaping (Date) -> Int) {
+    init(identifier: String, offsetAt: @escaping @Sendable (Date) -> Int) {
         self.identifier = identifier
         self.offsetAt = offsetAt
     }
