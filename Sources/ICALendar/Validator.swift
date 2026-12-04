@@ -1,6 +1,6 @@
 /// A single RFC 5545 violation found by `CalendarValidator`.
-public struct ValidationIssue: Equatable {
-    public enum Severity: String, Equatable {
+public struct ValidationIssue: Sendable, Equatable {
+    public enum Severity: String, Equatable, Sendable {
         case error    // a MUST/MUST-NOT violation
         case warning  // a SHOULD/SHOULD-NOT violation
     }

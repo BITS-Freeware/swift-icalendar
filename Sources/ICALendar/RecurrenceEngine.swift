@@ -5,7 +5,7 @@
 /// `utc` is the UTC instant, present when the rule is anchored to a time
 /// zone. Ordering is by the UTC instant when present, otherwise by the local
 /// wall clock.
-public struct Occurrence: Equatable, Comparable, CustomStringConvertible {
+public struct Occurrence: Sendable, Equatable, Comparable, CustomStringConvertible {
     public let local: ICalDateTime
     public let utc: ICalDateTime?
 
@@ -31,12 +31,14 @@ public struct Occurrence: Equatable, Comparable, CustomStringConvertible {
 /// using only `Gregorian` date math, so results are identical on every
 /// platform and run. A `ResolvedZone` may be supplied to anchor a UTC DTSTART
 /// to a local wall clock and to skip non-existent local times (DST gaps).
-public struct RecurrenceEngine {
+public struct RecurrenceEngine: Sendable {
     public let rule: Recur
     /// The DTSTART wall clock in the expansion's local space.
     public let start: ICalDateTime
     /// The zone, when the rule is anchored to one (UTC DTSTART, or a TZID).
     public let zone: ResolvedZone?
+    /// `rule.isExpandable`, computed once rather than on every `next`.
+    let isExpandable: Bool
 
     /// Builds an engine from a rule and a DTSTART.
     ///
@@ -48,6 +50,7 @@ public struct RecurrenceEngine {
     public init(rule: Recur, dtstart: ICalDateTime, zone: ResolvedZone? = nil) {
         self.rule = rule
         self.zone = zone
+        self.isExpandable = rule.isExpandable
         if dtstart.kind == .utc, let z = zone {
             // Convert the UTC instant to the zone's local wall clock.
             let local = z.local(fromUTC: foundationDate(dtstart))
@@ -81,6 +84,9 @@ public struct RecurrenceEngine {
     /// Generates occurrences one at a time. `state` carries the position.
     /// Returns the next occurrence, or nil when the rule is exhausted.
     func next(state: inout ExpansionState) -> Occurrence? {
+        // A rule with out-of-range parts or that can never select a date
+        // has no occurrences; stop at once instead of scanning for them.
+        guard isExpandable else { return nil }
         // Sub-daily frequencies step within/across days; daily and coarser
         // step by period and expand each period's date set.
         switch rule.freq {
@@ -93,6 +99,9 @@ public struct RecurrenceEngine {
 
     /// Mutable position for the expansion.
     struct ExpansionState {
+        /// Set when expansion stopped at the internal iteration cap rather
+        /// than because the rule ended (see `Occurrences.Iterator.gaveUp`).
+        var gaveUp = false
         var emitted = 0            // occurrences emitted so far (for COUNT)
         var periodIndex = 0        // which FREQ period we are on
         var periodCursor = 0       // index into the current period's candidates
@@ -103,7 +112,10 @@ public struct RecurrenceEngine {
         var subTimeset: [ICalTime] = []    // current day's timeset (after BYSETPOS)
         var subTimesetCursor = 0           // index into subTimeset
         var subFirstDay = true             // apply >= DTSTART filter on first day
+        var subStarted = false             // clock initialized from DTSTART
         // Periodic (DAILY/WEEKLY/MONTHLY/YEARLY) wall-clock cursor.
+        var pStarted = false               // cursor initialized from DTSTART
+        var emptyPeriods = 0               // consecutive periods with no candidate
         var pYear = 0, pMonth = 0, pDay = 0
         var pWeekday = 0
         var pInfo = PeriodicInfo()
@@ -111,7 +123,7 @@ public struct RecurrenceEngine {
 }
 
 /// A lazy, chronological sequence of occurrences for a `RecurrenceEngine`.
-public struct Occurrences: Sequence {
+public struct Occurrences: Sendable, Sequence {
     let engine: RecurrenceEngine
     public func makeIterator() -> Iterator {
         Iterator(engine: engine)
@@ -123,6 +135,12 @@ public struct Occurrences: Sequence {
             self.engine = engine
             self.state = RecurrenceEngine.ExpansionState()
         }
+        /// True when the iterator returned `nil` because it hit the internal
+        /// iteration cap (a very sparse rule), not because the rule ended.
+        /// Check it after the sequence finishes to tell "no more
+        /// occurrences" from "gave up searching".
+        public var gaveUp: Bool { state.gaveUp }
+
         public mutating func next() -> Occurrence? {
             engine.next(state: &state)
         }

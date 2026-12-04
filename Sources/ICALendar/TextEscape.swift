@@ -15,6 +15,8 @@ public enum TextEscape {
             case ",": out += "\\,"
             case "\n": out += "\\n"
             case "\r": out += "\\n"
+            // CRLF is a single Character, so it needs its own case.
+            case "\r\n": out += "\\n"
             default: out.append(ch)
             }
         }

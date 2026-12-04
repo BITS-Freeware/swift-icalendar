@@ -1,5 +1,5 @@
 /// A calendar date: `YYYYMMDD` (RFC 5545 3.3.4).
-public struct ICalDate: Equatable, Comparable, Hashable, CustomStringConvertible {
+public struct ICalDate: Sendable, Equatable, Comparable, Hashable, CustomStringConvertible {
     public let year: Int
     public let month: Int
     public let day: Int
@@ -27,7 +27,7 @@ public struct ICalDate: Equatable, Comparable, Hashable, CustomStringConvertible
         func digits(_ n: Int) -> Int? {
             var v = 0
             for _ in 0..<n {
-                guard let c = it.next(), c.isNumber, let n = c.wholeNumberValue else { return nil }
+                guard let c = it.next(), c.isASCII, c.isNumber, let n = c.wholeNumberValue else { return nil }
                 v = v * 10 + n
             }
             return v
@@ -48,7 +48,7 @@ public struct ICalDate: Equatable, Comparable, Hashable, CustomStringConvertible
 }
 
 /// A calendar time: `HHMMSS` (RFC 5545 3.3.6).
-public struct ICalTime: Equatable, Comparable, Hashable, CustomStringConvertible {
+public struct ICalTime: Sendable, Equatable, Comparable, Hashable, CustomStringConvertible {
     public let hour: Int
     public let minute: Int
     public let second: Int
@@ -80,17 +80,17 @@ public struct ICalTime: Equatable, Comparable, Hashable, CustomStringConvertible
     public static func parse(_ text: String) -> ICalTime? {
         guard text.count == 6 else { return nil }
         let s = Array(text)
-        guard s.allSatisfy({ $0.isNumber }) else { return nil }
-        let h = Int(String(s[0...1]))!
-        let m = Int(String(s[2...3]))!
-        let sec = Int(String(s[4...5]))!
+        guard s.allSatisfy({ $0.isASCII && $0.isNumber }),
+              let h = Int(String(s[0...1])),
+              let m = Int(String(s[2...3])),
+              let sec = Int(String(s[4...5])) else { return nil }
         guard h <= 23, m <= 59, sec <= 59 else { return nil }
         return ICalTime(hour: h, minute: m, second: sec)
     }
 }
 
 /// How a DATE-TIME is anchored to a time zone.
-public enum ICalDateTimeKind: Equatable, Hashable {
+public enum ICalDateTimeKind: Sendable, Equatable, Hashable {
     /// A floating time: no time zone, local to wherever it is used.
     case floating
     /// A UTC time: serialized with a trailing `Z`.
@@ -100,7 +100,7 @@ public enum ICalDateTimeKind: Equatable, Hashable {
 /// A calendar date-time: `YYYYMMDDTHHMMSS` with an optional trailing `Z`
 /// (RFC 5545 3.3.5). A `TZID` parameter (not stored here) makes a
 /// non-`Z` value a time in that zone.
-public struct ICalDateTime: Equatable, Comparable, Hashable, CustomStringConvertible {
+public struct ICalDateTime: Sendable, Equatable, Comparable, Hashable, CustomStringConvertible {
     public let date: ICalDate
     public let time: ICalTime
     public let kind: ICalDateTimeKind

@@ -3,8 +3,8 @@
 /// Parameters may carry a value (`NAME=VALUE`) or be bare (`NAME`). A
 /// parameter value may be quoted or unquoted and may be multi-valued
 /// (`NAME=V1,V2`).
-public struct Property: Equatable {
-    public struct Parameter: Equatable, CustomStringConvertible {
+public struct Property: Sendable, Equatable {
+    public struct Parameter: Sendable, Equatable, CustomStringConvertible {
         public let name: String
         /// The parameter value(s). Empty when the parameter is bare.
         public let values: [String]
@@ -53,7 +53,8 @@ public enum PropertyParser {
         // Property name: up to the first ';'.
         var i = 0
         while i < head.count && head[i] != ";" { i += 1 }
-        let name = String(String.UnicodeScalarView(head[0..<i]))
+        // Property names are case-insensitive (RFC 5545 3.1); normalize.
+        let name = String(String.UnicodeScalarView(head[0..<i])).uppercased()
 
         var parameters: [Property.Parameter] = []
         while i < head.count {
@@ -67,7 +68,8 @@ public enum PropertyParser {
                 var vals: [String] = []
                 var val: [Unicode.Scalar] = []
                 var inQuotes = false
-                while i < head.count && head[i] != ";" {
+                // A quoted value may contain ';' (and ',' and ':').
+                while i < head.count && (inQuotes || head[i] != ";") {
                     let vc = head[i]
                     if vc == "\"" {
                         inQuotes.toggle()

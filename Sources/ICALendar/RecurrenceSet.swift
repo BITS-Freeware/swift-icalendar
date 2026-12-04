@@ -11,7 +11,7 @@
 
 /// A RECURRENCE-ID override: the original instance (`id`) is replaced by the
 /// instance at `dtstart`. Both are in the expansion's local wall-clock space.
-public struct RecurrenceOverride: Equatable {
+public struct RecurrenceOverride: Sendable, Equatable {
     public let id: ICalDateTime
     public let dtstart: ICalDateTime
 
@@ -25,7 +25,7 @@ public struct RecurrenceOverride: Equatable {
 /// the RRULE expansion plus RDATE additions, EXDATE exclusions, and
 /// RECURRENCE-ID overrides. Exposes a lazy chronological sequence and a range
 /// query, mirroring `RecurrenceEngine`.
-public struct RecurrenceSet {
+public struct RecurrenceSet: Sendable {
     /// The base DTSTART, as given (UTC or floating).
     public let dtstart: ICalDateTime
     /// The RRULE, when present. `nil` means a single instance.
@@ -132,7 +132,9 @@ public struct SetOccurrences: Sequence {
         let exdates: Set<ICalDateTime>
         let overrideIds: Set<ICalDateTime>
         let overrideNews: [ICalDateTime]
-        var engineIter: AnyIterator<Occurrence>
+        /// The RRULE expansion; nil for a single instance (`single`).
+        var engineIter: Occurrences.Iterator?
+        var single: Occurrence?
         var rdateIdx: Int
         var overrideNewIdx: Int
         var engineNext: Occurrence?
@@ -149,21 +151,21 @@ public struct SetOccurrences: Sequence {
             // The base expansion as a lazy iterator.
             if let rule = set.rule {
                 let engine = RecurrenceEngine(rule: rule, dtstart: set.dtstart, zone: set.zone)
-                var it = engine.occurrences.makeIterator()
-                self.engineIter = AnyIterator { it.next() }
+                self.engineIter = engine.occurrences.makeIterator()
+                self.single = nil
             } else {
-                let single = set.makeBaseOccurrence()
-                var done = false
-                self.engineIter = AnyIterator {
-                    if done { return nil }
-                    done = true
-                    return single
-                }
+                self.engineIter = nil
+                self.single = set.makeBaseOccurrence()
             }
             self.engineNext = self.advanceEngine()
             self.rdateNext = self.advanceRdate()
             self.overrideNext = self.advanceOverride()
         }
+
+        /// True when the RRULE expansion stopped at its internal iteration
+        /// cap (see `Occurrences.Iterator.gaveUp`), so later instances of a
+        /// very sparse rule may be missing.
+        public var gaveUp: Bool { engineIter?.gaveUp ?? false }
 
         public mutating func next() -> Occurrence? {
             // Pick the smallest local wall clock among the three candidates.
@@ -184,12 +186,18 @@ public struct SetOccurrences: Sequence {
 
         /// The next engine occurrence not excluded by EXDATE or an override id.
         private mutating func advanceEngine() -> Occurrence? {
-            while let occ = engineIter.next() {
+            while let occ = nextFromEngine() {
                 if !exdates.contains(occ.local) && !overrideIds.contains(occ.local) {
                     return occ
                 }
             }
             return nil
+        }
+
+        private mutating func nextFromEngine() -> Occurrence? {
+            if engineIter != nil { return engineIter?.next() }
+            defer { single = nil }
+            return single
         }
 
         /// The next RDATE not excluded by EXDATE or an override id.

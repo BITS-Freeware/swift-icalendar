@@ -1,5 +1,5 @@
 /// A duration: `[-]P[nY][nM][nW][nD][T[nH][nM][nS]]` (RFC 5545 3.3.6).
-public struct ICalDuration: Equatable, CustomStringConvertible {
+public struct ICalDuration: Sendable, Equatable, CustomStringConvertible {
     public var isNegative: Bool
     public var years: Int
     public var months: Int
@@ -58,9 +58,9 @@ public struct ICalDuration: Equatable, CustomStringConvertible {
                 i = s.index(after: i)
                 continue
             }
-            guard c.isNumber else { return nil }
+            guard c.isASCII, c.isNumber else { return nil }
             var num = ""
-            while i < s.endIndex, s[i].isNumber {
+            while i < s.endIndex, s[i].isASCII, s[i].isNumber {
                 num.append(s[i])
                 i = s.index(after: i)
             }
@@ -87,7 +87,7 @@ public struct ICalDuration: Equatable, CustomStringConvertible {
 }
 
 /// A UTC offset: `[+-]HHMM[SS]` (RFC 5545 3.3.8).
-public struct ICalUTCOffset: Equatable, CustomStringConvertible {
+public struct ICalUTCOffset: Sendable, Equatable, CustomStringConvertible {
     public let seconds: Int
 
     public init(seconds: Int) {
@@ -114,10 +114,10 @@ public struct ICalUTCOffset: Equatable, CustomStringConvertible {
         else if s.hasPrefix("-") { sign = -1; s = String(s.dropFirst()) }
         else { return nil }
         let c = Array(s)
-        guard c.count == 4 || c.count == 6, c.allSatisfy({ $0.isNumber }) else { return nil }
-        let h = Int(String(c[0...1]))!
-        let m = Int(String(c[2...3]))!
-        let sec = c.count == 6 ? Int(String(c[4...5]))! : 0
+        guard c.count == 4 || c.count == 6, c.allSatisfy({ $0.isASCII && $0.isNumber }),
+              let h = Int(String(c[0...1])),
+              let m = Int(String(c[2...3])),
+              let sec = c.count == 6 ? Int(String(c[4...5])) : 0 else { return nil }
         guard h <= 23, m <= 59, sec <= 59 else { return nil }
         return ICalUTCOffset(seconds: sign * (h * 3600 + m * 60 + sec))
     }
@@ -125,8 +125,8 @@ public struct ICalUTCOffset: Equatable, CustomStringConvertible {
 
 /// A period: `START/END` where each side is a DATE-TIME or a DURATION
 /// (RFC 5545 3.3.7).
-public struct ICalPeriod: Equatable, CustomStringConvertible {
-    public enum Bound: Equatable {
+public struct ICalPeriod: Sendable, Equatable, CustomStringConvertible {
+    public enum Bound: Equatable, Sendable {
         case dateTime(ICalDateTime)
         case duration(ICalDuration)
     }

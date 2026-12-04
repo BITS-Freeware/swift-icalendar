@@ -1,5 +1,5 @@
 /// A complete iCalendar object: a `VCALENDAR` component (RFC 5545 3.6).
-public struct Calendar: Equatable {
+public struct Calendar: Sendable, Equatable {
     public var root: Component
 
     public init(root: Component) {
@@ -7,9 +7,22 @@ public struct Calendar: Equatable {
     }
 
     /// Parses a full iCalendar document (a single `VCALENDAR` block).
-    public static func parse(_ text: String) throws -> Calendar {
-        let lines = Unfold.unfold(text)
-        let root = try ComponentParser.parse(lines)
+    ///
+    /// - Parameter maxDepth: the maximum component nesting depth; deeper
+    ///   input throws `ComponentError.nestingTooDeep`.
+    /// - Throws: `ComponentError` for a missing `END` (truncated input),
+    ///   trailing content (for example a second `VCALENDAR`), malformed
+    ///   lines or excessive nesting.
+    ///
+    /// One leading byte order mark (U+FEFF), as some producers write, is
+    /// ignored.
+    public static func parse(_ text: String, maxDepth: Int = ComponentParser.defaultMaxDepth) throws -> Calendar {
+        var body = Substring(text)
+        if body.unicodeScalars.first == "\u{FEFF}" {
+            body = Substring(body.unicodeScalars.dropFirst())
+        }
+        let lines = Unfold.unfold(String(body))
+        let root = try ComponentParser.parse(lines, maxDepth: maxDepth)
         guard root.name == "VCALENDAR" else {
             throw ComponentError.mismatchedEnd(root.name)
         }
