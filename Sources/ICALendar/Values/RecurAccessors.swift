@@ -3,7 +3,7 @@
 extension Recur {
     /// A parsed BYDAY value: an optional ordinal (e.g. `1`, `-1`) and a
     /// weekday (0 = Sunday ... 6 = Saturday).
-    public struct ByDay: Equatable {
+    public struct ByDay: Equatable, Sendable {
         public let ordinal: Int?
         public let weekday: Int
         public init(ordinal: Int?, weekday: Int) {
@@ -93,20 +93,29 @@ extension Recur {
         !byHour.isEmpty || !byMinute.isEmpty || !bySecond.isEmpty
     }
 
-    /// Parses a single BYDAY token such as `MO`, `1MO`, `-1FR`, `20MO`.
-    /// Returns nil for invalid tokens.
+    /// Parses a single BYDAY token such as `MO`, `1MO`, `+1MO`, `-1FR`,
+    /// `20MO`. Returns nil for invalid tokens.
     static func parseByDay(_ token: String) -> ByDay? {
         var s = token
         var negative = false
-        if s.hasPrefix("-") { negative = true; s = String(s.dropFirst()) }
+        var signed = false
+        if s.hasPrefix("-") || s.hasPrefix("+") {
+            signed = true
+            negative = s.hasPrefix("-")
+            s = String(s.dropFirst())
+        }
         var digits = ""
-        while s.first?.isNumber == true {
-            digits.append(s.first!)
+        while let f = s.first, f.isASCII, f.isNumber {
+            digits.append(f)
             s = String(s.dropFirst())
         }
         var ordinal: Int?
+        // A sign needs an ordinal after it (RFC 5545 `weekdaynum`).
+        if signed && digits.isEmpty { return nil }
         if !digits.isEmpty {
-            guard let n = Int(digits) else { return nil }
+            // RFC 5545: the ordinal is 1...53 (a sign is allowed); anything
+            // else (zero, out of range, too many digits) is invalid.
+            guard digits.count <= 3, let n = Int(digits), (1...53).contains(n) else { return nil }
             ordinal = negative ? -n : n
         }
         guard s.count == 2, let wd = weekdayIndex(s) else { return nil }

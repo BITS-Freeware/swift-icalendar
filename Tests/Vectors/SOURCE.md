@@ -12,7 +12,8 @@ Only test data is vendored, never upstream code.
 
 Source: python-dateutil, `tests/test_rrule.py`, master commit
 `261e2913961865300032cf30df1d59f4f0ff6f1a` (2026-11-18). License: BSD-3
-(see the project's `LICENSE`). The cases were extracted from the
+(upstream's own license applies to these data files; see `NOTICE` in this
+directory). The cases were extracted from the
 `RRuleTest` and `RRuleSetTest` classes and re-verified against the
 installed python-dateutil 4.0.0 (0 mismatches). Only the floating,
 RFC-5545 cases are vendored: timezone-aware cases and dateutil-specific

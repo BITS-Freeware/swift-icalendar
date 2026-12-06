@@ -25,7 +25,8 @@ extension RecurrenceEngine {
 
         // Initialize the clock to DTSTART on the first call only; subsequent
         // calls resume from the stored clock state.
-        if state.subY == 0 {
+        if !state.subStarted {
+            state.subStarted = true
             state.subY = start.date.year
             state.subM = start.date.month
             state.subD = start.date.day
@@ -48,23 +49,24 @@ extension RecurrenceEngine {
             if let count = r.count, state.emitted >= count {
                 return nil
             }
+            // Past the last representable year: exhausted.
+            if state.subY > Self.maxYear { return nil }
             // Day-level BY* filter.
             if !subDayPasses(y: state.subY, m: state.subM, d: state.subD) {
-                // Skip to the next day, clock at 00:00:00.
-                state.subD += 1
-                state.subH = 0
-                state.subMI = 0
-                state.subSE = 0
-                subNormalizeDay(&state)
-                state.subTimeset = subTimeset(h: 0, mi: 0, se: 0,
-                                              tm: tm, ts: ts,
-                                              hasByHour: hasByHour, hasByMinute: hasByMinute,
-                                              hasBySecond: hasBySecond,
-                                              byHourSet: byHourSet, byMinuteSet: byMinuteSet,
-                                              bySecondSet: bySecondSet)
-                state.subTimesetCursor = 0
-                state.subFirstDay = false
-                continue
+                // Like the reference: jump to this day's last FREQ step,
+                // keeping the INTERVAL phase, then advance into the next day
+                // below. (Restarting at 00:00:00 would lose the phase.)
+                let interval = r_interval()
+                switch r.freq {
+                case .hourly:
+                    state.subH += ((23 - state.subH) / interval) * interval
+                case .minutely:
+                    state.subMI += ((1439 - (state.subH * 60 + state.subMI)) / interval) * interval
+                default:
+                    let elapsed = state.subH * 3600 + state.subMI * 60 + state.subSE
+                    state.subSE += ((86399 - elapsed) / interval) * interval
+                }
+                state.subTimesetCursor = state.subTimeset.count
             }
             // Emit the next time in the current day's timeset (cursor-based).
             if state.subTimesetCursor < state.subTimeset.count {
@@ -91,7 +93,7 @@ extension RecurrenceEngine {
                 return occ
             }
             // All times in the current timeset emitted; advance the clock.
-            if !subAdvanceClock(&state, interval: r.interval,
+            if !subAdvanceClock(&state, interval: r_interval(),
                                 hasByHour: hasByHour, hasByMinute: hasByMinute,
                                 hasBySecond: hasBySecond,
                                 byHourSet: byHourSet, byMinuteSet: byMinuteSet,
@@ -108,6 +110,7 @@ extension RecurrenceEngine {
             state.subFirstDay = false
             subNormalizeDay(&state)
         }
+        state.gaveUp = true
         return nil
     }
 
@@ -141,11 +144,10 @@ extension RecurrenceEngine {
             if !ok { return false }
         }
         if !r.byDay.isEmpty {
-            let wdOnly = r.byDay.filter { $0.ordinal == nil }.map { $0.weekday }
-            if !wdOnly.isEmpty {
-                let dow = Gregorian.dayOfWeek(year: y, month: m, day: d)
-                if !wdOnly.contains(dow) { return false }
-            }
+            // An ordinal is meaningless below MONTHLY; like the reference,
+            // match the weekday alone rather than dropping the filter.
+            let dow = Gregorian.dayOfWeek(year: y, month: m, day: d)
+            if !r.byDay.contains(where: { $0.weekday == dow }) { return false }
         }
         return true
     }
@@ -284,6 +286,13 @@ extension RecurrenceEngine {
 
     /// Normalize the day when it exceeds 28 (month/year rollover).
     private func subNormalizeDay(_ state: inout ExpansionState) {
+        // A carry of more days than 10,000 years holds (a huge INTERVAL)
+        // lands past the last supported year; skip the month-by-month walk.
+        if state.subD > Self.maxInterval(.daily) {
+            state.subY = Self.maxYear + 1
+            state.subD = 1
+            return
+        }
         if state.subD > 28 {
             var L = Gregorian.daysInMonth(year: state.subY, month: state.subM)
             while state.subD > L {

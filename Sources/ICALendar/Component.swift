@@ -3,9 +3,9 @@
 ///
 /// Items are kept in the order they appear so that a parsed calendar
 /// serializes back byte-for-byte (after normalization).
-public struct Component: Equatable {
+public struct Component: Sendable, Equatable {
     /// One entry in a component's body: either a property or a subcomponent.
-    public enum Item: Equatable {
+    public enum Item: Sendable, Equatable {
         case property(Property)
         case component(Component)
     }
@@ -61,46 +61,98 @@ public struct Component: Equatable {
 
 // MARK: - Parsing
 
-public enum ComponentError: Error, Equatable {
+public enum ComponentError: Error, Equatable, Sendable {
     case missingBegin
     case mismatchedEnd(String)
+    /// The input ended before the named component's `END` line (strict
+    /// parsing only).
     case unexpectedEnd
+    /// Components are nested deeper than `ComponentParser.defaultMaxDepth`
+    /// (or the caller's limit).
+    case nestingTooDeep(limit: Int)
+    /// A non-blank content line follows the end of the top-level component
+    /// (strict parsing only).
+    case trailingContent
+    /// A `BEGIN:` line names no component, or (strict parsing only) a
+    /// content line has no `:` separating name from value.
+    case malformedLine(String)
 }
 
 public enum ComponentParser {
+    /// The default maximum component nesting depth (the top-level component
+    /// counts as depth 1). Real calendars nest 3 or 4 levels.
+    public static let defaultMaxDepth = 256
+
     /// Parses a full calendar (a single top-level component) from
     /// unfolded content lines.
-    public static func parse(_ lines: [String]) throws -> Component {
+    ///
+    /// `BEGIN`/`END` are matched case-insensitively and component names are
+    /// normalized to upper case. Blank lines are ignored.
+    ///
+    /// By default parsing is lenient, as in 0.1.0: a line with no `:` is
+    /// skipped, anything after the top-level `END` is ignored, and
+    /// components still open when the input stops are closed there. Pass
+    /// `strict: true` to throw for those inputs instead.
+    ///
+    /// - Throws: `ComponentError.missingBegin`, `.mismatchedEnd`,
+    ///   `.nestingTooDeep` past `maxDepth`, and `.malformedLine` for a
+    ///   `BEGIN:` line with no component name. In strict mode also
+    ///   `.unexpectedEnd` if the input stops before the matching `END`,
+    ///   `.trailingContent` if anything but blank lines follows it, and
+    ///   `.malformedLine` for a non-blank line with no `:`.
+    public static func parse(_ lines: [String], maxDepth: Int = defaultMaxDepth,
+                             strict: Bool = false) throws -> Component {
         var i = 0
-        guard i < lines.count, lines[i].hasPrefix("BEGIN:") else {
+        while i < lines.count, lines[i].isEmpty { i += 1 }
+        guard i < lines.count, let name = value(of: lines[i], afterKeyword: "BEGIN:") else {
             throw ComponentError.missingBegin
         }
-        let name = String(lines[i].dropFirst(6))
+        guard !name.isEmpty else { throw ComponentError.malformedLine(lines[i]) }
         i += 1
-        return try parseBody(name: name, lines: lines, from: &i)
+        let root = try parseBody(name: name.uppercased(), lines: lines, from: &i,
+                                 depth: 1, maxDepth: maxDepth, strict: strict)
+        while strict, i < lines.count {
+            if !lines[i].isEmpty { throw ComponentError.trailingContent }
+            i += 1
+        }
+        return root
     }
 
-    private static func parseBody(name: String, lines: [String], from i: inout Int) throws -> Component {
+    /// The text after `keyword` when `line` starts with it, ignoring case.
+    private static func value(of line: String, afterKeyword keyword: String) -> String? {
+        guard line.utf8.count >= keyword.utf8.count,
+              line.utf8.prefix(keyword.utf8.count).elementsEqual(keyword.utf8, by: { a, b in
+                  (a >= 97 && a <= 122 ? a - 32 : a) == b
+              }) else { return nil }
+        return String(String.UnicodeScalarView(line.unicodeScalars.dropFirst(keyword.count)))
+    }
+
+    private static func parseBody(name: String, lines: [String], from i: inout Int,
+                                  depth: Int, maxDepth: Int, strict: Bool) throws -> Component {
+        guard depth <= maxDepth else { throw ComponentError.nestingTooDeep(limit: maxDepth) }
         var items: [Component.Item] = []
         while i < lines.count {
             let line = lines[i]
-            if line.hasPrefix("BEGIN:") {
-                let subName = String(line.dropFirst(6))
+            if let subName = value(of: line, afterKeyword: "BEGIN:") {
+                guard !subName.isEmpty else { throw ComponentError.malformedLine(line) }
                 i += 1
-                let sub = try parseBody(name: subName, lines: lines, from: &i)
+                let sub = try parseBody(name: subName.uppercased(), lines: lines, from: &i,
+                                        depth: depth + 1, maxDepth: maxDepth, strict: strict)
                 items.append(.component(sub))
-            } else if line.hasPrefix("END:") {
-                let endName = String(line.dropFirst(4))
-                guard endName == name else { throw ComponentError.mismatchedEnd(endName) }
+            } else if let endName = value(of: line, afterKeyword: "END:") {
+                guard endName.uppercased() == name else { throw ComponentError.mismatchedEnd(endName) }
                 i += 1
-                break
+                return Component(name: name, items: items)
             } else {
                 if let p = PropertyParser.parse(line) {
                     items.append(.property(p))
+                } else if strict, !line.isEmpty {
+                    throw ComponentError.malformedLine(line)
                 }
                 i += 1
             }
         }
+        guard !strict else { throw ComponentError.unexpectedEnd }
         return Component(name: name, items: items)
     }
 }

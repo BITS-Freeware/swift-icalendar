@@ -163,6 +163,26 @@ unbalanced `BEGIN`/`END`, an unknown value type where one is required).
 Value-type `parse` functions return `nil` instead of throwing, so you can
 use optional binding for partial input.
 
+`Calendar.parse` throws `ComponentError`: `.missingBegin`, `.mismatchedEnd`
+for an unbalanced `END`, `.malformedLine` for a `BEGIN:` with no name, and
+`.nestingTooDeep` past `maxDepth` (default 256). By default it is lenient,
+as in 0.1.0: lines without a colon are skipped, anything after the
+`VCALENDAR` is ignored and a truncated calendar is closed at the end of the
+input. `Calendar.parse(text, strict: true)` throws for those instead:
+`.unexpectedEnd` for truncated input, `.trailingContent` when anything
+follows the `VCALENDAR` (for example a second one) and `.malformedLine` for
+a line without a colon. `BEGIN`/`END` and
+property names are case-insensitive and normalized to upper case.
+
+Recurrence rules: `Recur.parse` checks syntax only. Call `Recur.validate()`
+to reject out-of-range BY* values, a non-positive `INTERVAL` and rules that
+can never match (it throws `RecurError`). The engine never traps: it treats
+a non-positive `INTERVAL` as 1, stops after year 9999 and yields nothing for
+an invalid rule or one that cannot match in a full 400-year cycle. When a very
+sparse rule hits the internal iteration cap, `Occurrences.Iterator.gaveUp`
+(and `SetOccurrences.Iterator.gaveUp`) is true, which tells "gave up" apart
+from "no more occurrences".
+
 ## Testing
 
 The package ships with a vendored set of RFC 5545 recurrence vectors and a

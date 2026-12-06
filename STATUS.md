@@ -33,7 +33,10 @@
 
 ## Needs the Maintainer
 
-- Nothing.
+- Rename the public `Calendar` type (it collides with `Foundation.Calendar`); breaking API change.
+- Decide on Swift 6 language mode; breaking change.
+- Replace `Tests/Vectors/NOTICE` with the full python-dateutil license text and copyright holders.
+- Full VTIMEZONE modelling (multiple BYMONTH, COUNT, RDATE-only rules) is still simplified; see docs/decisions/0032.
 
 ## Log
 
@@ -45,3 +48,4 @@
 - 2026-12-03: M7 interop corpus: 24 real-world-shaped .ics files (Google/Apple/Outlook + hand-written edge cases, fake data) under Tests/Interop + InteropCorpusTests (parse + round-trip each). 222 tests, 0 failures. check.sh green locally.
 - 2026-12-03: M8 docs: docs/API.md API guide, CHANGELOG.md [0.1.0], README quick start, DocExampleTests (5) proving the documented API. 227 tests, 0 failures. check.sh green locally.
 - 2026-12-03: moved to BITS-Freeware/swift-icalendar.
+- 2026-12-04: Audit fixes: ASCII-only digit parsing, nesting limit, END/trailing/malformed-line errors, INTERVAL clamp, Recur.validate, gaveUp flag, Sendable, 5.10 CI job, vendored-data NOTICE. check.sh green.

@@ -8,7 +8,7 @@ public enum ICalValue {
     // MARK: BOOLEAN
 
     /// A boolean: `TRUE` or `FALSE` (RFC 5545 3.3.2).
-    public struct Boolean: Equatable, CustomStringConvertible {
+    public struct Boolean: Sendable, Equatable, CustomStringConvertible {
         public let value: Bool
         public init(_ value: Bool) { self.value = value }
         public var description: String { value ? "TRUE" : "FALSE" }
@@ -24,7 +24,7 @@ public enum ICalValue {
     // MARK: INTEGER
 
     /// An integer: `[+-]digit+` (RFC 5545 3.3.9).
-    public struct Integer: Equatable, CustomStringConvertible {
+    public struct Integer: Sendable, Equatable, CustomStringConvertible {
         public let value: Int
         public init(_ value: Int) { self.value = value }
         public var description: String { String(value) }
@@ -37,7 +37,7 @@ public enum ICalValue {
     // MARK: FLOAT
 
     /// A float: `[+-]digit+["."digit+]` (RFC 5545 3.3.10).
-    public struct Float: Equatable, CustomStringConvertible {
+    public struct Float: Sendable, Equatable, CustomStringConvertible {
         public let value: Double
         public init(_ value: Double) { self.value = value }
         public var description: String { String(value) }
@@ -53,7 +53,7 @@ public enum ICalValue {
 
     /// A text value (RFC 5545 3.3.11). Stored escaped; use `TextEscape`
     /// to convert to/from raw text.
-    public struct Text: Equatable, CustomStringConvertible {
+    public struct Text: Sendable, Equatable, CustomStringConvertible {
         public let value: String
         public init(_ value: String) { self.value = value }
         public var description: String { value }
@@ -63,7 +63,7 @@ public enum ICalValue {
     // MARK: URI
 
     /// A URI value (RFC 5545 3.3.12).
-    public struct URI: Equatable, CustomStringConvertible {
+    public struct URI: Sendable, Equatable, CustomStringConvertible {
         public let value: String
         public init(_ value: String) { self.value = value }
         public var description: String { value }
@@ -73,7 +73,7 @@ public enum ICalValue {
     // MARK: BINARY
 
     /// A binary value, base64-encoded (RFC 5545 3.3.1).
-    public struct Binary: Equatable, CustomStringConvertible {
+    public struct Binary: Sendable, Equatable, CustomStringConvertible {
         public let data: Data
         public init(_ data: Data) { self.data = data }
         public var description: String { data.base64EncodedString() }
@@ -88,7 +88,7 @@ public enum ICalValue {
 
     /// A cal-address value: a URI that identifies a calendar user
     /// (RFC 5545 3.3.3).
-    public struct CalAddress: Equatable, CustomStringConvertible {
+    public struct CalAddress: Sendable, Equatable, CustomStringConvertible {
         public let value: String
         public init(_ value: String) { self.value = value }
         public var description: String { value }

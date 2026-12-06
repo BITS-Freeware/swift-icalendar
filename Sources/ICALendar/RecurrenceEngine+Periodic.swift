@@ -30,8 +30,10 @@ extension RecurrenceEngine {
         var mrange: [Int] = []     // cumulative month-start day-of-year (13)
         var wnomask: [Int]?        // 1 if day is in a selected BYWEEKNO week
         var nwdaymask: [Int]?      // 1 if day is an ordinal BYDAY match
-        var lastYear = -1
-        var lastMonth = -1
+        // Not yet built. Not -1: a WEEKLY cursor anchored before 0000-01-01
+        // lies in year -1.
+        var lastYear = Int.min
+        var lastMonth = Int.min
     }
 
     /// Rebuilds the year masks when `year` changes, and the ordinal-weekday
@@ -71,7 +73,7 @@ extension RecurrenceEngine {
                 let d = k + 1
                 info.mmask[i] = 1
                 info.mdaymask[i] = d
-                info.nmdaymask[i] = d - 31
+                info.nmdaymask[i] = d - 32 // January: d - 31 - 1
                 info.wdaymask[i] = Gregorian.dayOfWeek(year: year + 1, month: 1, day: d)
             }
 
@@ -173,12 +175,16 @@ extension RecurrenceEngine {
                     let last = last0 - 1
                     for (wday, n) in byNWeekday {
                         var i: Int
+                        // An ordinal past the range's length selects nothing;
+                        // stop before indexing outside the masks.
                         if n < 0 {
                             i = last + (n + 1) * 7
+                            guard i >= first else { continue }
                             // Reference uses Python's floored % (non-negative).
                             i -= flooredMod(info.wdaymask[i] - wday, 7)
                         } else {
                             i = first + (n - 1) * 7
+                            guard i <= last else { continue }
                             i += (7 - info.wdaymask[i] + wday) % 7
                         }
                         if i >= first && i <= last { nwdaymask[i] = 1 }
@@ -217,6 +223,8 @@ extension RecurrenceEngine {
         // defaults into the sets, so the filter below just checks the
         // (possibly-defaulted) sets and never adds a separate default check.
         var byWeekdaySet = Set(r.byDay.map { $0.weekday })
+        // Weekdays without an ordinal: alternatives to the ordinal ones.
+        let plainWeekdaySet = Set(r.byDay.filter { $0.ordinal == nil }.map { $0.weekday })
         var byMonthSet = Set(r.byMonth)
         var byMonthDaySet = Set(r.byMonthDay)
         let byYearDaySet = Set(r.byYearDay)
@@ -260,7 +268,8 @@ extension RecurrenceEngine {
         }
 
         // Initialize the cursor to the start of DTSTART's period, once.
-        if state.pYear == 0 {
+        if !state.pStarted {
+            state.pStarted = true
             state.pYear = start.date.year
             state.pMonth = start.date.month
             state.pDay = start.date.day
@@ -298,6 +307,8 @@ extension RecurrenceEngine {
                 state.pDay = day; state.pWeekday = weekday
                 return nil
             }
+            // Past the last representable year: exhausted (also on later calls).
+            if year > Self.maxYear { return nil }
 
             // Rebuild the period's candidate list when we are at a fresh
             // period (cursor at the start of the list).
@@ -305,7 +316,7 @@ extension RecurrenceEngine {
                 state.candidates = buildPeriodCandidates(
                     year: year, month: month, day: day, weekday: weekday,
                     info: &info, r: r, wkst: wkst,
-                    byWeekdaySet: byWeekdaySet, hasAnyByDay: hasAnyByDay,
+                    byWeekdaySet: byWeekdaySet, plainWeekdaySet: plainWeekdaySet, hasAnyByDay: hasAnyByDay,
                     byMonthSet: byMonthSet, byMonthDaySet: byMonthDaySet, hasByMonthDay: hasByMonthDay,
                     byYearDaySet: byYearDaySet, hasByYearDay: hasByYearDay,
                     bySetPos: bySetPos, hasBySetPos: hasBySetPos, timeset: timeset)
@@ -333,16 +344,19 @@ extension RecurrenceEngine {
                 continue
             }
 
-            // Period exhausted: advance the cursor to the next period.
+            // Period exhausted. The candidates of a period depend only on its
+            // position in the 400-year Gregorian cycle, so a full cycle of
+            // empty periods proves that no later period has any.
+            state.emptyPeriods = state.candidates.isEmpty ? state.emptyPeriods + 1 : 0
+            if state.emptyPeriods >= Self.periodsPerGregorianCycle(r.freq) {
+                state.pInfo = info
+                return nil
+            }
+
+            // Advance the cursor to the next period.
             switch r.freq {
             case .yearly:
                 year += interval
-                if year > 9999 {
-                    state.pInfo = info; state.pYear = year; state.pMonth = month
-                    state.pDay = day; state.pWeekday = weekday
-                    return nil
-                }
-                rebuildPeriodic(&info, year: year, month: month)
             case .monthly:
                 month += interval
                 if month > 12 {
@@ -351,197 +365,31 @@ extension RecurrenceEngine {
                     month = mod
                     year += div
                     if month == 0 { month = 12; year -= 1 }
-                    if year > 9999 {
-                        state.pInfo = info; state.pYear = year; state.pMonth = month
-                        state.pDay = day; state.pWeekday = weekday
-                        return nil
-                    }
                 }
-                rebuildPeriodic(&info, year: year, month: month)
             case .weekly:
                 // Cursor is at the wkst day; advance by interval weeks.
                 day += interval * 7
                 weekday = wkst
                 normalizeCursor(&year, &month, &day)
-                // Mirror the reference's fixday path: refresh the per-year
-                // masks when the cursor overflowed into a new month/year.
-                rebuildPeriodic(&info, year: year, month: month)
             case .daily:
                 day += interval
                 normalizeCursor(&year, &month, &day)
-                rebuildPeriodic(&info, year: year, month: month)
             default:
                 break
             }
-            state.pInfo = info; state.pYear = year; state.pMonth = month
+            state.pYear = year; state.pMonth = month
             state.pDay = day; state.pWeekday = weekday
             state.periodCursor = 0
+            if year > Self.maxYear {
+                state.pInfo = info
+                return nil
+            }
+            // Refresh the per-year masks (mirrors the reference's fixday path
+            // when a weekly or daily cursor crosses into a new month or year).
+            rebuildPeriodic(&info, year: year, month: month)
+            state.pInfo = info
         }
+        state.gaveUp = true
         return nil
-    }
-
-    /// Builds the sorted candidate list for the period starting at the cursor.
-    private func buildPeriodCandidates(
-        year: Int, month: Int, day: Int, weekday: Int,
-        info: inout PeriodicInfo, r: Recur, wkst: Int,
-        byWeekdaySet: Set<Int>, hasAnyByDay: Bool,
-        byMonthSet: Set<Int>, byMonthDaySet: Set<Int>, hasByMonthDay: Bool,
-        byYearDaySet: Set<Int>, hasByYearDay: Bool,
-        bySetPos: [Int], hasBySetPos: Bool, timeset: [ICalTime]
-    ) -> [ICalDateTime] {
-        let dayLen = info.yearLen
-        var dayset = [Int?](repeating: nil, count: dayLen + 7)
-        var startIdx = 0
-        var endIdx = 0
-        switch r.freq {
-        case .yearly:
-            for i in 0..<dayLen { dayset[i] = i }
-            startIdx = 0; endIdx = dayLen
-        case .monthly:
-            let s = info.mrange[month - 1]
-            let e = info.mrange[month]
-            for i in s..<e { dayset[i] = i }
-            startIdx = s; endIdx = e
-        case .weekly:
-            let i0 = Gregorian.dayOfYear(year: year, month: month, day: day) - 1
-            startIdx = i0
-            var i = i0
-            for _ in 0..<7 {
-                dayset[i] = i
-                i += 1
-                if info.wdaymask[i] == wkst { break }
-            }
-            endIdx = i
-        case .daily:
-            let i0 = Gregorian.dayOfYear(year: year, month: month, day: day) - 1
-            dayset[i0] = i0
-            startIdx = i0; endIdx = i0 + 1
-        default:
-            break
-        }
-
-        // Filter the dayset against the day-level BY* parts.
-        //
-        // Mirrors the reference (python-dateutil) exactly. Different BY*
-        // parts are ANDed (a day is dropped if ANY present part rejects it).
-        // DTSTART defaults are already folded into byMonthSet / byMonthDaySet
-        // / byWeekdaySet by the caller (applied only when no day-level part
-        // is present), so there is no separate default check here.
-
-        for i in startIdx..<endIdx {
-            guard dayset[i] != nil else { continue }
-            var drop = false
-            if !byMonthSet.isEmpty && !byMonthSet.contains(info.mmask[i]) { drop = true }
-            if let wnomask = info.wnomask, wnomask[i] == 0 { drop = true }
-            if hasAnyByDay && !byWeekdaySet.contains(info.wdaymask[i]) { drop = true }
-            if let nwdaymask = info.nwdaymask, nwdaymask[i] == 0 { drop = true }
-            if hasByMonthDay {
-                let pos = info.mdaymask[i]
-                let neg = info.nmdaymask[i]
-                if !byMonthDaySet.contains(pos) && !byMonthDaySet.contains(neg) { drop = true }
-            }
-            if hasByYearDay {
-                // Mirror the reference exactly. In-year days (i < dayLen)
-                // match on i+1 (positive) or i-dayLen (negative, Jan 1 =
-                // -yearLen). Cross-year tail days (i >= dayLen) match on
-                // i+1-dayLen (next year's positive) or
-                // i-dayLen-nextYearLen (next year's negative).
-                let keep: Bool
-                if i < dayLen {
-                    keep = byYearDaySet.contains(i + 1)
-                        || byYearDaySet.contains(i - dayLen)
-                } else {
-                    keep = byYearDaySet.contains(i + 1 - dayLen)
-                        || byYearDaySet.contains(i - dayLen - info.nextYearLen)
-                }
-                if !keep { drop = true }
-            }
-            if drop { dayset[i] = nil }
-        }
-
-        // Build the candidate list.
-        //
-        // A dayset index `di` is a 0-based day-of-year in the cursor's year,
-        // but for WEEKLY periods the dayset can run past the end of the year
-        // (cross-year weeks). Those tail days (di >= dayLen) belong to the
-        // next year, so the date is built in year+1 with dayOfYear di+1-dayLen.
-        // This mirrors the reference's ordinal arithmetic.
-        func dateForIndex(_ di: Int) -> ICalDate? {
-            if di < dayLen {
-                return Gregorian.date(forDayOfYear: year, dayOfYear: di + 1)
-            } else {
-                return Gregorian.date(forDayOfYear: year + 1, dayOfYear: di + 1 - dayLen)
-            }
-        }
-        var result: [ICalDateTime] = []
-        if hasBySetPos {
-            let survivors = dayset[startIdx..<endIdx].compactMap { $0 }
-            let tl = timeset.count
-            for pos in bySetPos {
-                // Mirror the reference's divmod: positive pos uses (pos-1),
-                // negative pos uses pos, and the split is a FLOOR division so
-                // a negative daypos counts from the end of the survivor list.
-                let (daypos, timepos): (Int, Int)
-                if pos < 0 {
-                    let q = floorDiv(pos, tl)
-                    daypos = q
-                    timepos = pos - q * tl
-                } else {
-                    daypos = (pos - 1) / tl
-                    timepos = (pos - 1) % tl
-                }
-                let idx = daypos < 0 ? survivors.count + daypos : daypos
-                guard idx >= 0, idx < survivors.count,
-                      timepos >= 0, timepos < tl else { continue }
-                let i = survivors[idx]
-                let t = timeset[timepos]
-                guard let date = dateForIndex(i) else { continue }
-                let res = ICalDateTime(date: date, time: t, kind: .floating)
-                if !result.contains(res) { result.append(res) }
-            }
-            result.sort()
-        } else {
-            for i in startIdx..<endIdx {
-                guard let di = dayset[i] else { continue }
-                guard let date = dateForIndex(di) else { continue }
-                for t in timeset {
-                    result.append(ICalDateTime(date: date, time: t, kind: .floating))
-                }
-            }
-            result.sort()
-        }
-        return result
-    }
-
-    /// Floor division (Python `//` semantics): the quotient rounds toward
-    /// negative infinity, so the remainder is always non-negative. Needed to
-    /// mirror the reference's `divmod` for negative BYSETPOS values.
-    private func floorDiv(_ a: Int, _ b: Int) -> Int {
-        let q = a / b
-        let r = a % b
-        return r < 0 ? q - 1 : q
-    }
-
-    /// Floored modulo (Python `%` semantics): always non-negative for a
-    /// positive modulus. Needed to mirror the reference's ordinal-weekday
-    /// mask arithmetic, which relies on Python's non-negative `%`.
-    private func flooredMod(_ a: Int, _ b: Int) -> Int {
-        let r = a % b
-        return r < 0 ? r + b : r
-    }
-
-    /// Normalizes a (year, month, day) cursor after a day offset, carrying
-    /// overflow into the month and year.
-    private func normalizeCursor(_ year: inout Int, _ month: inout Int, _ day: inout Int) {
-        while day > Gregorian.daysInMonth(year: year, month: month) {
-            day -= Gregorian.daysInMonth(year: year, month: month)
-            month += 1
-            if month > 12 { month = 1; year += 1 }
-        }
-        while day < 1 {
-            month -= 1
-            if month < 1 { month = 12; year -= 1 }
-            day += Gregorian.daysInMonth(year: year, month: month)
-        }
     }
 }

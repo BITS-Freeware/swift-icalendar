@@ -15,3 +15,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check
         run: scripts/check.sh
+
+  swift-5-10-floor:
+    runs-on: ubuntu-latest
+    container: swift:5.10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check on the Swift 5.10 floor
+        run: scripts/check.sh

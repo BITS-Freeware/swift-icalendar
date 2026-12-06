@@ -1,8 +1,14 @@
 # swift-icalendar
 
 An iCalendar (RFC 5545) parser and serializer for Swift, with full
-recurrence-rule (RRULE) expansion and time-zone handling. Works on macOS,
-iOS and Linux. No dependencies.
+recurrence-rule (RRULE) expansion and time-zone handling. Requires Swift 5.10
+or later; works on macOS, iOS and Linux. No dependencies.
+
+Untrusted input is safe to parse: malformed or hostile calendars throw
+errors rather than crash (nesting is limited to 256 levels by default, see
+`Calendar.parse(_:maxDepth:strict:)`). Parsing is lenient by default;
+pass `strict: true` to reject stray lines, trailing content and truncated
+input.
 
 ## Quick start
 
