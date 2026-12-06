@@ -64,15 +64,17 @@ public struct Component: Sendable, Equatable {
 public enum ComponentError: Error, Equatable, Sendable {
     case missingBegin
     case mismatchedEnd(String)
-    /// The input ended before the named component's `END` line.
+    /// The input ended before the named component's `END` line (strict
+    /// parsing only).
     case unexpectedEnd
     /// Components are nested deeper than `ComponentParser.defaultMaxDepth`
     /// (or the caller's limit).
     case nestingTooDeep(limit: Int)
-    /// A non-blank content line follows the end of the top-level component.
+    /// A non-blank content line follows the end of the top-level component
+    /// (strict parsing only).
     case trailingContent
-    /// A content line has no `:` separating name from value, or a `BEGIN:`
-    /// line names no component.
+    /// A `BEGIN:` line names no component, or (strict parsing only) a
+    /// content line has no `:` separating name from value.
     case malformedLine(String)
 }
 
@@ -87,12 +89,19 @@ public enum ComponentParser {
     /// `BEGIN`/`END` are matched case-insensitively and component names are
     /// normalized to upper case. Blank lines are ignored.
     ///
-    /// - Throws: `ComponentError.unexpectedEnd` if the input stops before
-    ///   the matching `END`, `.trailingContent` if anything but blank lines
-    ///   follows it, `.nestingTooDeep` past `maxDepth`, and
-    ///   `.malformedLine` for a non-blank line with no `:` or a `BEGIN:`
-    ///   line with no component name.
-    public static func parse(_ lines: [String], maxDepth: Int = defaultMaxDepth) throws -> Component {
+    /// By default parsing is lenient, as in 0.1.0: a line with no `:` is
+    /// skipped, anything after the top-level `END` is ignored, and
+    /// components still open when the input stops are closed there. Pass
+    /// `strict: true` to throw for those inputs instead.
+    ///
+    /// - Throws: `ComponentError.missingBegin`, `.mismatchedEnd`,
+    ///   `.nestingTooDeep` past `maxDepth`, and `.malformedLine` for a
+    ///   `BEGIN:` line with no component name. In strict mode also
+    ///   `.unexpectedEnd` if the input stops before the matching `END`,
+    ///   `.trailingContent` if anything but blank lines follows it, and
+    ///   `.malformedLine` for a non-blank line with no `:`.
+    public static func parse(_ lines: [String], maxDepth: Int = defaultMaxDepth,
+                             strict: Bool = false) throws -> Component {
         var i = 0
         while i < lines.count, lines[i].isEmpty { i += 1 }
         guard i < lines.count, let name = value(of: lines[i], afterKeyword: "BEGIN:") else {
@@ -101,8 +110,8 @@ public enum ComponentParser {
         guard !name.isEmpty else { throw ComponentError.malformedLine(lines[i]) }
         i += 1
         let root = try parseBody(name: name.uppercased(), lines: lines, from: &i,
-                                 depth: 1, maxDepth: maxDepth)
-        while i < lines.count {
+                                 depth: 1, maxDepth: maxDepth, strict: strict)
+        while strict, i < lines.count {
             if !lines[i].isEmpty { throw ComponentError.trailingContent }
             i += 1
         }
@@ -119,7 +128,7 @@ public enum ComponentParser {
     }
 
     private static func parseBody(name: String, lines: [String], from i: inout Int,
-                                  depth: Int, maxDepth: Int) throws -> Component {
+                                  depth: Int, maxDepth: Int, strict: Bool) throws -> Component {
         guard depth <= maxDepth else { throw ComponentError.nestingTooDeep(limit: maxDepth) }
         var items: [Component.Item] = []
         while i < lines.count {
@@ -128,7 +137,7 @@ public enum ComponentParser {
                 guard !subName.isEmpty else { throw ComponentError.malformedLine(line) }
                 i += 1
                 let sub = try parseBody(name: subName.uppercased(), lines: lines, from: &i,
-                                        depth: depth + 1, maxDepth: maxDepth)
+                                        depth: depth + 1, maxDepth: maxDepth, strict: strict)
                 items.append(.component(sub))
             } else if let endName = value(of: line, afterKeyword: "END:") {
                 guard endName.uppercased() == name else { throw ComponentError.mismatchedEnd(endName) }
@@ -137,12 +146,13 @@ public enum ComponentParser {
             } else {
                 if let p = PropertyParser.parse(line) {
                     items.append(.property(p))
-                } else if !line.isEmpty {
+                } else if strict, !line.isEmpty {
                     throw ComponentError.malformedLine(line)
                 }
                 i += 1
             }
         }
-        throw ComponentError.unexpectedEnd
+        guard !strict else { throw ComponentError.unexpectedEnd }
+        return Component(name: name, items: items)
     }
 }

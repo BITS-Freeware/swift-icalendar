@@ -41,14 +41,14 @@ final class VerificationParsingTests: XCTestCase {
         XCTAssertEqual(reparsed.serialized, cal.serialized)
     }
 
-    /// Every truncation at a line boundary loses at least one END and must
-    /// throw instead of parsing as a smaller calendar.
-    func testEveryTruncationThrows() {
+    /// Every truncation at a line boundary loses at least one END, so strict
+    /// parsing must throw instead of parsing it as a smaller calendar.
+    func testEveryTruncationThrowsInStrictMode() {
         let lines = Self.realWorld
         for n in 0..<lines.count {
             let text = lines.prefix(n).joined(separator: "\r\n")
-            XCTAssertThrowsError(try Calendar.parse(text), "prefix of \(n) lines")
-            XCTAssertThrowsError(try Calendar.parse(text + "\r\n"), "prefix of \(n) lines + CRLF")
+            XCTAssertThrowsError(try Calendar.parse(text, strict: true), "prefix of \(n) lines")
+            XCTAssertThrowsError(try Calendar.parse(text + "\r\n", strict: true), "prefix of \(n) lines + CRLF")
         }
     }
 

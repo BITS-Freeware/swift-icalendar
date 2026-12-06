@@ -38,10 +38,14 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `RecurrenceSet` occurrences report `gaveUp` as well.
 
 ### Changed (behavior)
-- `Calendar.parse` now throws for a missing `END` (`unexpectedEnd`), content
-  after the calendar (`trailingContent`), a line with no colon or a
-  `BEGIN:` with no component name (`malformedLine`) and nesting deeper than 256 (`nestingTooDeep`); these
-  inputs were previously accepted silently or crashed.
+- `Calendar.parse` throws for a `BEGIN:` with no component name
+  (`malformedLine`) and nesting deeper than 256 (`nestingTooDeep`); these
+  inputs were previously accepted silently or crashed. Parsing otherwise
+  stays lenient by default, as in 0.1.0: lines with no colon are skipped,
+  content after the calendar is ignored and a truncated calendar is closed
+  at the end of the input. The new `strict: true` parameter on
+  `Calendar.parse` and `ComponentParser.parse` throws for those instead
+  (`malformedLine`, `trailingContent`, `unexpectedEnd`).
 - BYDAY ordinals outside 1...53 are invalid: `Recur.byDay` drops the token
   and the rule expands to nothing.
 - Lower-case component and property names are written back in upper case.
@@ -51,7 +55,7 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   occurrences.
 
 ### Added
-- `Calendar.parse(_:maxDepth:)`, `ComponentParser.parse(_:maxDepth:)`.
+- `Calendar.parse(_:maxDepth:strict:)`, `ComponentParser.parse(_:maxDepth:strict:)`.
 - `Recur.validate()` and `RecurError`.
 - `Occurrences.Iterator.gaveUp` and `SetOccurrences.Iterator.gaveUp`.
 - `Sendable` conformances on the public value types.

@@ -86,28 +86,37 @@ final class HostileInputTests: XCTestCase {
         XCTAssertNoThrow(try Calendar.parse(text, maxDepth: 2))
     }
 
-    func testMissingEndThrowsUnexpectedEnd() {
+    func testMissingEndThrowsUnexpectedEndInStrictMode() throws {
         let text = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:x\r\n"
-        XCTAssertThrowsError(try Calendar.parse(text)) {
+        XCTAssertThrowsError(try Calendar.parse(text, strict: true)) {
             XCTAssertEqual($0 as? ComponentError, .unexpectedEnd)
         }
+        XCTAssertThrowsError(try Calendar.parse("BEGIN:VCALENDAR\r\nEND:VEVENT\r\n", strict: true))
+        // Lenient (default) parsing closes open components at the end.
+        let cal = try Calendar.parse(text)
+        XCTAssertEqual(cal.root.subcomponents.first?.name, "VEVENT")
+        XCTAssertEqual(cal.root.subcomponents.first?.properties.first?.value, "x")
         XCTAssertThrowsError(try Calendar.parse("BEGIN:VCALENDAR\r\nEND:VEVENT\r\n"))
     }
 
-    func testTrailingContentThrows() {
+    func testTrailingContentThrowsInStrictMode() throws {
         let one = "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n"
-        XCTAssertNoThrow(try Calendar.parse(one + "\r\n\r\n"))
-        XCTAssertThrowsError(try Calendar.parse(one + one)) {
+        XCTAssertNoThrow(try Calendar.parse(one + "\r\n\r\n", strict: true))
+        XCTAssertThrowsError(try Calendar.parse(one + one, strict: true)) {
             XCTAssertEqual($0 as? ComponentError, .trailingContent)
         }
-        XCTAssertThrowsError(try Calendar.parse(one + "JUNK:1\r\n"))
+        XCTAssertThrowsError(try Calendar.parse(one + "JUNK:1\r\n", strict: true))
+        XCTAssertEqual(try Calendar.parse(one + one), try Calendar.parse(one))
+        XCTAssertEqual(try Calendar.parse(one + "JUNK:1\r\n"), try Calendar.parse(one))
     }
 
-    func testLineWithoutColonThrows() {
-        let text = "BEGIN:VCALENDAR\r\nNOCOLON\r\nEND:VCALENDAR\r\n"
-        XCTAssertThrowsError(try Calendar.parse(text)) {
+    func testLineWithoutColonThrowsInStrictMode() throws {
+        let text = "BEGIN:VCALENDAR\r\nNOCOLON\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
+        XCTAssertThrowsError(try Calendar.parse(text, strict: true)) {
             XCTAssertEqual($0 as? ComponentError, .malformedLine("NOCOLON"))
         }
+        let cal = try Calendar.parse(text)
+        XCTAssertEqual(cal.root.properties.map(\.name), ["VERSION"])
     }
 
     func testEmptyComponentNameThrows() {

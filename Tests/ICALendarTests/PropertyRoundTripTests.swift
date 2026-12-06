@@ -68,9 +68,10 @@ final class PropertyRoundTripTests: XCTestCase {
             for line in text.components(separatedBy: "\r\n") {
                 XCTAssertLessThanOrEqual(line.utf8.count, 75, "case \(i)")
             }
-            // Dropping the final END line (and anything after it) must throw.
+            // Dropping the final END line (and anything after it) must throw
+            // in strict mode.
             if let cut = text.range(of: "END:VCALENDAR", options: .backwards) {
-                XCTAssertThrowsError(try Calendar.parse(String(text[..<cut.lowerBound])), "case \(i)")
+                XCTAssertThrowsError(try Calendar.parse(String(text[..<cut.lowerBound]), strict: true), "case \(i)")
             }
         }
     }

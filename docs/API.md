@@ -163,10 +163,15 @@ unbalanced `BEGIN`/`END`, an unknown value type where one is required).
 Value-type `parse` functions return `nil` instead of throwing, so you can
 use optional binding for partial input.
 
-`Calendar.parse` throws `ComponentError`: `.unexpectedEnd` for truncated
-input (a missing `END`), `.trailingContent` when anything follows the
-`VCALENDAR` (for example a second one), `.malformedLine` for a line without a
-colon, and `.nestingTooDeep` past `maxDepth` (default 256). `BEGIN`/`END` and
+`Calendar.parse` throws `ComponentError`: `.missingBegin`, `.mismatchedEnd`
+for an unbalanced `END`, `.malformedLine` for a `BEGIN:` with no name, and
+`.nestingTooDeep` past `maxDepth` (default 256). By default it is lenient,
+as in 0.1.0: lines without a colon are skipped, anything after the
+`VCALENDAR` is ignored and a truncated calendar is closed at the end of the
+input. `Calendar.parse(text, strict: true)` throws for those instead:
+`.unexpectedEnd` for truncated input, `.trailingContent` when anything
+follows the `VCALENDAR` (for example a second one) and `.malformedLine` for
+a line without a colon. `BEGIN`/`END` and
 property names are case-insensitive and normalized to upper case.
 
 Recurrence rules: `Recur.parse` checks syntax only. Call `Recur.validate()`
