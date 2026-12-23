@@ -43,7 +43,7 @@ for issue in CalendarValidator.validate(new.calendar) { print(issue.path, issue.
 ## Add it to a package
 
 ```swift
-.package(url: "https://github.com/BITS-Freeware/swift-icalendar.git", from: "0.1.0")
+.package(url: "https://github.com/BITS-Freeware/swift-icalendar.git", from: "0.2.0")
 ```
 
 The product and the module are called `ICALendar`.
@@ -52,7 +52,7 @@ See [docs/API.md](docs/API.md) for the full API guide with examples.
 
 ## Status
 
-Released: **v0.1.0**. See [CHANGELOG.md](CHANGELOG.md),
+Released: **v0.2.0**. See [CHANGELOG.md](CHANGELOG.md),
 [ROADMAP.md](ROADMAP.md), and [STATUS.md](STATUS.md).
 
 ## License

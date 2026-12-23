@@ -1,15 +1,14 @@
 # Status
 
-- **Current milestone:** 0.2.0, ready for release after the review of
+- **Current milestone:** 0.2.0, released after the review of
   2026-12-23.
 - **Last done:** a review of the whole library against RFC 5545, 6868, and 7986
   (decision 0033, 320 tests).
-- **Next step:** release 0.2.0, then the ideas below.
+- **Next step:** the ideas below.
 - **Blocked on:** nothing.
 
 ## Needs the Maintainer
 
-- Release 0.2.0. The CHANGELOG has the list.
 - Decide whether to turn on the Swift 6 language mode, which is breaking.
 
 ## Ideas
@@ -34,4 +33,5 @@
   validator, and a new recurrence engine. Tests: 281 -> 320.
 - 2026-12-23: `Calendar`, `Component`, `Property`, and `ValidationIssue` now
   start with `ICal` (decision 0034).
+- 2026-12-23: version 0.2.0.
 - Older entries are in [docs/LOG.md](docs/LOG.md).

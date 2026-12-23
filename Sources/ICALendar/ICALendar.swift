@@ -3,5 +3,5 @@
 /// The public API is built up milestone by milestone; see ROADMAP.md.
 public enum ICALibrary {
     /// The library version.
-    public static let version = "0.1.0"
+    public static let version = "0.2.0"
 }

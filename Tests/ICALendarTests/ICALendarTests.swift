@@ -3,6 +3,6 @@ import XCTest
 
 final class ICALendarTests: XCTestCase {
     func testVersion() {
-        XCTAssertEqual(ICALibrary.version, "0.1.0")
+        XCTAssertEqual(ICALibrary.version, "0.2.0")
     }
 }
