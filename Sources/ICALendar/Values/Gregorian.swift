@@ -17,27 +17,38 @@ public enum Gregorian {
     }
 
     /// Day of week for a Gregorian date: 0 = Sunday ... 6 = Saturday.
-    /// Uses the days-from-civil (Hinnant) formula, anchored at 1970-01-01
-    /// (a Thursday), so the result is exact and platform-independent.
     public static func dayOfWeek(year: Int, month: Int, day: Int) -> Int {
-        var y = year
-        if month <= 2 { y -= 1 }
+        // 1970-01-01 was a Thursday. Floored modulo: the count is negative
+        // before 1970.
+        ((epochDays(year: year, month: month, day: day) + 4) % 7 + 7) % 7
+    }
+
+    /// Days from 1970-01-01 to a date (the days-from-civil algorithm by
+    /// Howard Hinnant). A day outside its month carries into the next ones.
+    static func epochDays(year: Int, month: Int, day: Int) -> Int {
+        let y = month <= 2 ? year - 1 : year
         let era = (y >= 0 ? y : y - 399) / 400
-        let yoe = y - era * 400
-        let mp = month + (month > 2 ? -3 : 9)
-        let doy = (153 * mp + 2) / 5 + day - 1
-        let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
-        let days = era * 146097 + doe - 719468 // days since 1970-01-01
-        // 1970-01-01 was a Thursday; 0 = Sunday. Floored modulo: `days` is
-        // negative before 1970.
-        return ((days + 4) % 7 + 7) % 7
+        let yearOfEra = y - era * 400
+        let dayOfYear = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1
+        return era * 146_097 + yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear - 719_468
+    }
+
+    /// The date that is `days` after 1970-01-01, the inverse of `epochDays`.
+    static func date(epochDays days: Int) -> ICalDate {
+        let z = days + 719_468
+        let era = (z >= 0 ? z : z - 146_096) / 146_097
+        let dayOfEra = z - era * 146_097
+        let yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365
+        let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
+        let mp = (5 * dayOfYear + 2) / 153
+        let month = mp < 10 ? mp + 3 : mp - 9
+        return ICalDate(year: yearOfEra + era * 400 + (month <= 2 ? 1 : 0), month: month,
+                        day: dayOfYear - (153 * mp + 2) / 5 + 1)
     }
 
     /// The ordinal day of the year (1...365/366) for a Gregorian date.
     public static func dayOfYear(year: Int, month: Int, day: Int) -> Int {
-        var total = day
-        for m in 1..<month { total += daysInMonth(year: year, month: m) }
-        return total
+        epochDays(year: year, month: month, day: day) - epochDays(year: year, month: 1, day: 0)
     }
 
     /// The date for the given ordinal day of the year (1...365/366).
@@ -94,22 +105,10 @@ public enum Gregorian {
 
     /// Add a (possibly negative) number of days to a Gregorian date.
     public static func addDays(year: Int, month: Int, day: Int, days: Int) -> ICalDate {
-        var y = year, m = month, d = day + days
-        // Normalize day into the month.
-        while d < 1 {
-            m -= 1
-            if m < 1 { m = 12; y -= 1 }
-            d += daysInMonth(year: y, month: m)
-        }
-        while d > daysInMonth(year: y, month: m) {
-            d -= daysInMonth(year: y, month: m)
-            m += 1
-            if m > 12 { m = 1; y += 1 }
-        }
-        return ICalDate(year: y, month: m, day: d)
+        date(epochDays: epochDays(year: year, month: month, day: day) + days)
     }
 
-    /// The Monday of the week containing the given date, where the week starts
+    /// The first day of the week containing the given date, where the week starts
     /// on `weekStart` (0 = Sunday ... 6 = Saturday).
     public static func weekStart(year: Int, month: Int, day: Int, weekStart: Int) -> ICalDate {
         let dow = dayOfWeek(year: year, month: month, day: day)

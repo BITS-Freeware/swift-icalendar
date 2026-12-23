@@ -86,4 +86,37 @@ final class DocExampleTests: XCTestCase {
         // A well-formed calendar should have no error-severity issues.
         XCTAssertFalse(issues.contains { $0.severity == .error })
     }
+
+    func testRecurringComponentsOfACalendar() throws {
+        let cal = try Calendar.parse(utf8: Array("""
+        BEGIN:VCALENDAR
+        BEGIN:VEVENT
+        UID:alice-1@example.com
+        DTSTART:20260115T090000Z
+        RRULE:FREQ=WEEKLY
+        SUMMARY:Team\\, sync
+        END:VEVENT
+        END:VCALENDAR
+        """.utf8))
+        let monday = ICalDateTime.parse("20260119T000000")!, sunday = ICalDateTime.parse("20260125T235959")!
+        var found: [String] = []
+        for event in cal.recurringComponents() {
+            for occurrence in event.recurrence.occurrences(from: monday, through: sunday) {
+                let details = event.component(for: occurrence)
+                found.append("\(occurrence) " + (details.property("SUMMARY")?.text ?? ""))
+            }
+        }
+        XCTAssertEqual(found, ["20260122T090000Z Team, sync"])
+    }
+
+    func testTypedRuleAndAllDayEvent() {
+        let rule = Recur(freq: .monthly, interval: 2, count: 10, byDay: [.init(ordinal: -1, weekday: 5)])
+        XCTAssertEqual(rule.description, "FREQ=MONTHLY;INTERVAL=2;COUNT=10;BYDAY=-1FR")
+        let new = CalendarBuilder().version("2.0").prodID("-//Example//EN").event(
+            ComponentBuilder("VEVENT").uid("alice-1@example.com").dtstamp("20260101T120000Z")
+                .dtstart(ICalDate(year: 2026, month: 1, day: 15)).summary("Day off")
+                .rrule(Recur(freq: .yearly))
+        )
+        XCTAssertEqual(CalendarValidator.validate(new.calendar), [])
+    }
 }

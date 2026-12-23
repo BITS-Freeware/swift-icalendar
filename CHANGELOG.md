@@ -5,7 +5,62 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- `Calendar.recurringComponents(_:)`: every event, to-do, or journal entry with
+  all of its occurrences, from its RRULE, RDATE, and EXDATE, the components that
+  change or cancel one of them, and the time zones. `RecurrenceSet(_:zones:)`
+  does the same for one component.
+- `CalendarTimeZones`, which reads the time zones of a calendar once,
+  `ResolvedZone(_:)` for a Foundation `TimeZone`, and `ResolvedZone.utc`.
+- `Calendar.parse(utf8:)` and `Unfold.unfold(utf8:)` for the bytes of a file. A
+  line that was folded in the middle of a character is read correctly.
+- `Property.text`, `textList`, `textComponents`, `date`, `dateTime`, `duration`,
+  `recur`, `starts`, `tzid`, and `parameterValue(_:)`; `Component.properties(_:)`
+  and `components(_:)`. Names are found in any case.
+- `Recur(freq:interval:count:until:...)` with typed parts.
+- `ComponentBuilder`: all-day `due` and `recurrenceID`, `rdate` and `exdate` with
+  lists of dates, `freeBusy`, `relatedTo`, `textList`, and a `trigger` with a
+  duration.
+- `ICalPeriod` initializers, `ICalDuration.isStandard`, and `isValid` on dates and
+  times.
+- `Calendar.parse(_:maxDepth:strict:)`, `ComponentParser.parse(_:maxDepth:strict:)`.
+- `Recur.validate()` and `RecurError`.
+- `Occurrences.Iterator.gaveUp` and `SetOccurrences.Iterator.gaveUp`.
+- `Sendable` conformances on the public value types.
+- CI job on the Swift 5.10 floor; NOTICE for the vendored dateutil vectors.
+
 ### Fixed
+- UNTIL with a DATE, which every all-day event has, was ignored, and the rule had
+  no end. So did a COUNT or an UNTIL that can't be read; such a rule has no
+  occurrences now.
+- In a zone east of Greenwich, a local time that occurs twice was the second of
+  the two. RFC 5545 asks for the first. A time in the gap when clocks are moved
+  forward was an hour early everywhere; it is taken with the offset from before
+  the gap.
+- `VTIMEZONE`: DTSTART is always an onset. RDATE is supported, and so is every
+  form of RRULE (only the first BYMONTH and BYDAY of a yearly rule were). The rules
+  hold after 2100, and the offset before the first onset is the right one.
+- `ComponentBuilder` wrote all-day dates without `VALUE=DATE`, which other
+  programs refuse or misread, didn't escape commas in `categories`, and wrote a
+  TZID next to a time in UTC.
+- `CalendarValidator` reported every VTIMEZONE as having no STANDARD or DAYLIGHT.
+  It asked for a SUMMARY, for DTSTART and DTEND in a VFREEBUSY, and for a single
+  CATEGORIES and COMMENT, which RFC 5545 doesn't. See decision 0033.
+- `PT0S`, the trigger of an alarm at the start of an event, and other durations of
+  zero were refused, and a zero duration was written as `P`. `PT1H5S` and `P1W2D`,
+  which RFC 5545 doesn't have, are written as `PT1H0M5S` and `P9D`.
+- `\N` is a newline, and a time can have a leap second.
+- Quotes and line breaks in parameter values are escaped as RFC 6868 says. A line
+  break in any name, parameter, or value from a caller could add lines to the
+  calendar.
+- A combining mark after a `:`, `;`, `,`, or `"` hid it.
+- BYWEEKNO=53 selected days in January after some years with 52 weeks, and
+  BYWEEKNO=1 left out the last days of December in weekly rules.
+- A rule with every hour, minute, and second of a year took gigabytes of memory.
+- A date that is in RDATE twice was two occurrences.
+- Floats with an exponent were read, and written for large and small numbers. A
+  period could begin with a duration. Base64 with a missing digit was read on
+  Swift 5.10.
 - Parsers no longer trap on non-ASCII "digits" (`ICalTime`, `ICalUTCOffset`,
   BYDAY in rules and VTIMEZONE); `ICalDate` and `ICalDuration` now reject them.
 - A VTIMEZONE with a DTSTART after 2100 no longer traps.
@@ -38,6 +93,15 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `RecurrenceSet` occurrences report `gaveUp` as well.
 
 ### Changed (behavior)
+- An occurrence of a UTC DTSTART has its instant in `utc`, also without a zone.
+- `Recur.validate()` also refuses parts that RFC 5545 doesn't allow together, and
+  `RecurError` has the new cases `notAllowed` and `unsupported`. A rule for a
+  calendar other than the Gregorian (RFC 7529) has no occurrences.
+- `ComponentBuilder.uid`, `prodID`, and `tzid` take plain text and escape it.
+- `ComponentBuilder.rdate(_:)` and `exdate(_:)` with a rule, `relatedType(_:)`, and
+  `fbtype(_:)` are deprecated: iCalendar has no such properties.
+- Control characters, which a calendar can't have, are left out when reading.
+- Both DTEND and DURATION is an error for the validator, not a warning.
 - `Calendar.parse` throws for a `BEGIN:` with no component name
   (`malformedLine`) and nesting deeper than 256 (`nestingTooDeep`); these
   inputs were previously accepted silently or crashed. Parsing otherwise
@@ -54,12 +118,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Rules with out-of-range BY* values (including `BYSETPOS=0`) produce no
   occurrences.
 
-### Added
-- `Calendar.parse(_:maxDepth:strict:)`, `ComponentParser.parse(_:maxDepth:strict:)`.
-- `Recur.validate()` and `RecurError`.
-- `Occurrences.Iterator.gaveUp` and `SetOccurrences.Iterator.gaveUp`.
-- `Sendable` conformances on the public value types.
-- CI job on the Swift 5.10 floor; NOTICE for the vendored dateutil vectors.
+### Performance
+- Expanding a rule is 2 to 14 times faster: 100,000 daily occurrences take
+  0.02 seconds, and 0.08 in a time zone.
 
 ## [0.1.0] - 2026-12-03
 

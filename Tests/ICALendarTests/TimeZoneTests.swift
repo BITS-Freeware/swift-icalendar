@@ -112,9 +112,10 @@ final class TimeZoneTests: XCTestCase {
         let cal = calendar(usEastern)
         let zone = try XCTUnwrap(TimeZoneResolver.resolve("US-Eastern", in: cal))
         // 1998-03-08 02:30 does not exist (gap 02:00-03:00).
-        // Shifted forward by the gap: 02:30 EDT = 06:30 UTC.
+        // RFC 5545 section 3.3.5 uses the offset before the gap, so it is
+        // 02:30 EST = 07:30 UTC, which the clock shows as 03:30 EDT.
         let local = try XCTUnwrap(ICalDateTime.parse("19980308T023000"))
-        XCTAssertEqual(zone.utc(fromLocal: local), epoch(1998, 3, 8, 6, 30))
+        XCTAssertEqual(zone.utc(fromLocal: local), epoch(1998, 3, 8, 7, 30))
     }
 
     func testLocalToUTCOverlap() throws {

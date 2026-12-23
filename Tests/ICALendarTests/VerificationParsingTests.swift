@@ -98,7 +98,7 @@ final class VerificationParsingTests: XCTestCase {
     private func offset(_ tz: String, _ tzid: String, at utc: String) throws -> Int {
         let cal = try Calendar.parse(tz)
         let zone = try XCTUnwrap(TimeZoneResolver.resolve(tzid, in: cal))
-        return zone.offset(atUTC: foundationDate(ICalDateTime.parse(utc)!))
+        return zone.offset(atUTC: Date(timeIntervalSince1970: TimeInterval(ICalDateTime.parse(utc)!.wallSeconds)))
     }
 
     private func zone(_ tzid: String, _ subs: [[String]]) -> String {
@@ -155,8 +155,9 @@ final class VerificationParsingTests: XCTestCase {
                       "FREQ=YEARLY;UNTIL=99991231T235959Z;BYMONTH=13"] {
             let tz = zone("X", [["BEGIN:STANDARD", "TZOFFSETFROM:+0000", "TZOFFSETTO:+0100",
                                  "DTSTART:00000101T000000", "RRULE:\(rrule)", "END:STANDARD"]])
-            // The rule is invalid, so it never fires: TZOFFSETFROM stays.
-            XCTAssertEqual(try offset(tz, "X", at: "20240101T000000Z"), 0, rrule)
+            // The rule is invalid, so it never fires. DTSTART is an onset of
+            // its own (RFC 5545 section 3.6.5).
+            XCTAssertEqual(try offset(tz, "X", at: "20240101T000000Z"), 3600, rrule)
         }
     }
 }

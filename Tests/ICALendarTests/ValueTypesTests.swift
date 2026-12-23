@@ -48,7 +48,8 @@ final class ValueTypesTests: XCTestCase {
     func testTimeInvalid() {
         XCTAssertNil(ICalTime.parse("240000")) // hour 24
         XCTAssertNil(ICalTime.parse("006000")) // minute 60
-        XCTAssertNil(ICalTime.parse("000060")) // second 60
+        XCTAssertNil(ICalTime.parse("000061")) // second 61
+        XCTAssertEqual(ICalTime.parse("235960")?.second, 60) // a leap second (RFC 5545 section 3.3.12)
         XCTAssertNil(ICalTime.parse("12345"))  // too short
     }
 
@@ -152,16 +153,15 @@ final class ValueTypesTests: XCTestCase {
         XCTAssertEqual(d.hours, 1)
     }
 
-    func testPeriodParseDurationDateTime() {
-        let p = ICalPeriod.parse("PT1H/20260115T103000Z")
-        guard case .duration? = p?.start else { return XCTFail() }
-        guard case .dateTime? = p?.end else { return XCTFail() }
+    /// RFC 5545 section 3.3.9: a period begins with a date-time.
+    func testPeriodCannotBeginWithADuration() {
+        XCTAssertNil(ICalPeriod.parse("PT1H/20260115T103000Z"))
     }
 
     func testPeriodSerialize() {
         let p = ICalPeriod(
-            start: .dateTime(ICalDateTime.parse("20260115T103000Z")!),
-            end: .duration(ICalDuration(hours: 1))
+            start: ICalDateTime.parse("20260115T103000Z")!,
+            duration: ICalDuration(hours: 1)
         )
         XCTAssertEqual(p.description, "20260115T103000Z/PT1H")
     }

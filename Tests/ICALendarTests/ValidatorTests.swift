@@ -91,13 +91,14 @@ final class ValidatorTests: XCTestCase {
         XCTAssertTrue(hasIssue(cal.calendar, "DTSTART", .error))
     }
 
-    func test_veventMissingSummaryIsWarning() {
+    /// RFC 5545 section 3.6.1 lists SUMMARY as optional.
+    func test_veventMissingSummaryIsFine() {
         var cal = CalendarBuilder()
         cal.version("2.0").prodID("-//Example//EN")
         var ev = ComponentBuilder("VEVENT")
         ev.uid("a@example.com").dtstamp(dt("20261116T120000Z")).dtstart(dt("20261117T090000Z"))
         cal.event(ev)
-        XCTAssertTrue(hasIssue(cal.calendar, "SUMMARY", .warning))
+        XCTAssertEqual(CalendarValidator.validate(cal.calendar), [])
     }
 
     func test_veventDuplicateUID() {
@@ -119,7 +120,7 @@ final class ValidatorTests: XCTestCase {
             .dtend(dt("20261117T100000Z"))
             .duration("DURATION", ICalDuration(hours: 1))
         cal.event(ev)
-        XCTAssertTrue(hasIssue(cal.calendar, "DTEND", .warning))
+        XCTAssertTrue(hasIssue(cal.calendar, "DTEND", .error)) // MUST NOT, section 3.6.1
     }
 
     func test_veventDTENDAloneIsFine() {
@@ -129,7 +130,7 @@ final class ValidatorTests: XCTestCase {
         ev.uid("a@example.com").dtstamp(dt("20261116T120000Z"))
             .dtstart(dt("20261117T090000Z")).dtend(dt("20261117T100000Z"))
         cal.event(ev)
-        XCTAssertFalse(hasIssue(cal.calendar, "DTEND", .warning))
+        XCTAssertFalse(hasIssue(cal.calendar, "DTEND", .error))
     }
 
     // MARK: - VTODO
@@ -159,7 +160,7 @@ final class ValidatorTests: XCTestCase {
         todo.uid("a@example.com").dtstamp(dt("20261116T120000Z"))
             .due(dt("20261120T170000Z")).duration("DURATION", ICalDuration(days: 1))
         cal.todo(todo)
-        XCTAssertTrue(hasIssue(cal.calendar, "DUE", .warning))
+        XCTAssertTrue(hasIssue(cal.calendar, "DUE", .error)) // MUST NOT, section 3.6.2
     }
 
     // MARK: - VJOURNAL
@@ -257,7 +258,9 @@ final class ValidatorTests: XCTestCase {
         XCTAssertTrue(hasIssue(cal.calendar, "TRIGGER", .error))
     }
 
-    func test_valarmDisplayWithoutSummaryIsWarning() {
+    /// A DISPLAY alarm needs a DESCRIPTION (RFC 5545 section 3.6.6), not a
+    /// SUMMARY.
+    func test_valarmDisplayWithoutDescription() {
         var cal = CalendarBuilder()
         cal.version("2.0").prodID("-//Example//EN")
         var ev = ComponentBuilder("VEVENT")
@@ -266,19 +269,20 @@ final class ValidatorTests: XCTestCase {
         alarm.action("DISPLAY").trigger("-PT15M")
         ev.subcomponent(alarm)
         cal.event(ev)
-        XCTAssertTrue(hasIssue(cal.calendar, "SUMMARY", .warning))
+        XCTAssertTrue(hasIssue(cal.calendar, "DESCRIPTION", .error))
+        XCTAssertFalse(hasIssue(cal.calendar, "SUMMARY", .warning))
     }
 
-    func test_valarmDisplayWithSummaryIsFine() {
+    func test_valarmDisplayWithDescriptionIsFine() {
         var cal = CalendarBuilder()
         cal.version("2.0").prodID("-//Example//EN")
         var ev = ComponentBuilder("VEVENT")
         ev.uid("a@example.com").dtstamp(dt("20261116T120000Z")).dtstart(dt("20261117T090000Z")).summary("Event")
         var alarm = ComponentBuilder("VALARM")
-        alarm.action("DISPLAY").trigger("-PT15M").summary("Be there")
+        alarm.action("DISPLAY").trigger("-PT15M").description("Be there")
         ev.subcomponent(alarm)
         cal.event(ev)
-        XCTAssertFalse(hasIssue(cal.calendar, "SUMMARY", .warning))
+        XCTAssertEqual(CalendarValidator.validate(cal.calendar), [])
     }
 
     // MARK: - VFREEBUSY
@@ -292,22 +296,23 @@ final class ValidatorTests: XCTestCase {
         XCTAssertTrue(hasIssue(cal.calendar, "UID", .error))
     }
 
-    func test_vfreebusyMissingDTSTART() {
+    /// DTSTART and DTEND are optional (RFC 5545 section 3.6.4).
+    func test_vfreebusyWithoutDTSTARTIsFine() {
         var cal = CalendarBuilder()
         cal.version("2.0").prodID("-//Example//EN")
         var fb = ComponentBuilder("VFREEBUSY")
         fb.uid("a@example.com").dtstamp(dt("20261116T120000Z")).dtend(dt("20261117T180000Z"))
         cal.freeBusy(fb)
-        XCTAssertTrue(hasIssue(cal.calendar, "DTSTART", .error))
+        XCTAssertEqual(CalendarValidator.validate(cal.calendar), [])
     }
 
-    func test_vfreebusyMissingDTEND() {
+    func test_vfreebusyWithoutDTENDIsFine() {
         var cal = CalendarBuilder()
         cal.version("2.0").prodID("-//Example//EN")
         var fb = ComponentBuilder("VFREEBUSY")
         fb.uid("a@example.com").dtstamp(dt("20261116T120000Z")).dtstart(dt("20261117T090000Z"))
         cal.freeBusy(fb)
-        XCTAssertTrue(hasIssue(cal.calendar, "DTEND", .error))
+        XCTAssertEqual(CalendarValidator.validate(cal.calendar), [])
     }
 
     // MARK: - Paths
