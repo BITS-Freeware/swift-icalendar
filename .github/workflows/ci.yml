@@ -2,24 +2,31 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   check:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Check
-        run: scripts/check.sh
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run checks
+        run: sh scripts/check.sh
 
-  swift-5-10-floor:
+  swift-5-10:
+    # The package declares Swift 5.10 as its floor; test it.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     container: swift:5.10
     steps:
-      - uses: actions/checkout@v4
-      - name: Check on the Swift 5.10 floor
-        run: scripts/check.sh
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run checks
+        run: sh scripts/check.sh

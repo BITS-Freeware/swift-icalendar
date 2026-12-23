@@ -1,5 +1,5 @@
 // A recurrence set: the RRULE expansion (RecurrenceEngine) layered with the
-// RDATE, EXDATE, and RECURRENCE-ID properties (RFC 5545 3.8.5.1–3.8.5.3).
+// RDATE, EXDATE, and RECURRENCE-ID properties (RFC 5545 sections 3.8.4.4 and 3.8.5).
 //
 // The final occurrence set is:
 //   (engine ∪ RDATE) − EXDATE, then for each RECURRENCE-ID override (id, new)
@@ -56,10 +56,12 @@ public struct RecurrenceSet: Sendable {
                 rdates: [ICalDateTime] = [],
                 exdates: [ICalDateTime] = [],
                 overrides: [RecurrenceOverride] = []) {
+        let zone = zone ?? (dtstart.kind == .utc ? .utc : nil)
         self.dtstart = dtstart
         self.rule = rule
         self.zone = zone
-        self.rdates = rdates.map { normalizeLocal($0, zone: zone) }.sorted()
+        // A date that is there twice is one occurrence.
+        self.rdates = Set(rdates.map { normalizeLocal($0, zone: zone) }).sorted()
         self.exdates = Set(exdates.map { normalizeLocal($0, zone: zone) })
         self.overrides = overrides.map {
             RecurrenceOverride(id: normalizeLocal($0.id, zone: zone),
@@ -88,40 +90,30 @@ public struct RecurrenceSet: Sendable {
 
     // MARK: - Internals
 
-    /// Converts a value to the expansion's local wall-clock space.
-    func normalize(_ value: ICalDateTime) -> ICalDateTime {
-        normalizeLocal(value, zone: zone)
-    }
-
     /// The single base DTSTART occurrence (no rule).
     func makeBaseOccurrence() -> Occurrence {
-        let local = normalize(dtstart)
-        return makeOccurrence(local)
+        makeOccurrence(normalizeLocal(dtstart, zone: zone))
     }
 
     /// Builds an occurrence from a local wall-clock date-time.
     func makeOccurrence(_ local: ICalDateTime) -> Occurrence {
-        if let z = zone {
-            let utc = icalDateTimeUTC(z.utc(fromLocal: local))
-            return Occurrence(local: local, utc: utc)
-        }
-        return Occurrence(local: local, utc: nil)
+        RecurrenceEngine.occurrence(local, zone: zone)
     }
 }
 
 /// Converts a value to the expansion's local wall-clock space: a UTC value is
 /// converted through the zone when one is supplied; a floating value is used
-/// as written.
+/// as written, but for a leap second, which counts as the second before (RFC
+/// 5545 section 3.3.12).
 func normalizeLocal(_ value: ICalDateTime, zone: ResolvedZone?) -> ICalDateTime {
-    if value.kind == .utc, let z = zone {
-        let local = z.local(fromUTC: foundationDate(value))
-        return ICalDateTime(date: local.date, time: local.time, kind: .floating)
-    }
-    return ICalDateTime(date: value.date, time: value.time, kind: .floating)
+    if value.kind == .utc, let zone { return zone.local(utcSeconds: value.wallSeconds) }
+    let time = value.time
+    return ICalDateTime(date: value.date, time: ICalTime(hour: time.hour, minute: time.minute,
+                                                         second: min(time.second, 59)), kind: .floating)
 }
 
 /// A lazy, chronological sequence of occurrences for a `RecurrenceSet`.
-public struct SetOccurrences: Sequence {
+public struct SetOccurrences: Sequence, Sendable {
     let set: RecurrenceSet
     public func makeIterator() -> SetOccurrences.Iterator {
         SetOccurrences.Iterator(set: set)
@@ -145,7 +137,7 @@ public struct SetOccurrences: Sequence {
             self.set = set
             self.exdates = set.exdates
             self.overrideIds = Set(set.overrides.map { $0.id })
-            self.overrideNews = set.overrides.map { $0.dtstart }.sorted()
+            self.overrideNews = Set(set.overrides.map { $0.dtstart }).sorted()
             self.rdateIdx = 0
             self.overrideNewIdx = 0
             // The base expansion as a lazy iterator.

@@ -70,7 +70,7 @@ final class FuzzTests: XCTestCase {
             if c.name == "VTIMEZONE", let id = c.property("TZID")?.value,
                let z = TimeZoneResolver.resolve(id, in: cal) {
                 let wall = ICalDateTime.parse("20240310T023000")!
-                _ = z.local(fromUTC: foundationDate(ICalDateTime.parse("20241103T063000Z")!))
+                _ = z.local(fromUTC: Date(timeIntervalSince1970: 1_730_615_400))
                 _ = z.existsLocal(wall); _ = z.utc(fromLocal: wall)
             }
             for p in c.properties {

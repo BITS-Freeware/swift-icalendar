@@ -12,7 +12,7 @@ recursion) and silent acceptance of truncated or malformed calendars.
   treats a non-positive INTERVAL as 1, stops after year 9999, and yields
   nothing for invalid rules or rules with no match in a 400-year cycle; `Recur.validate()` is the throwing check, and
   `Occurrences.Iterator.gaveUp` reports the iteration cap.
-- VTIMEZONE: yearly rules honor DTSTART and UNTIL. Only the first BYMONTH
+- VTIMEZONE (superseded by decision 0033): yearly rules honor DTSTART and UNTIL. Only the first BYMONTH
   and the first BYDAY are used; COUNT and RDATE-only rules are not modelled.
 
 ## Consequences

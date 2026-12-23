@@ -1,4 +1,4 @@
-/// A complete iCalendar object: a `VCALENDAR` component (RFC 5545 3.6).
+/// A complete iCalendar object: a `VCALENDAR` component (RFC 5545 section 3.6).
 public struct Calendar: Sendable, Equatable {
     public var root: Component
 
@@ -24,11 +24,21 @@ public struct Calendar: Sendable, Equatable {
     /// ignored.
     public static func parse(_ text: String, maxDepth: Int = ComponentParser.defaultMaxDepth,
                              strict: Bool = false) throws -> Calendar {
-        var body = Substring(text)
-        if body.unicodeScalars.first == "\u{FEFF}" {
-            body = Substring(body.unicodeScalars.dropFirst())
+        try parse(utf8: text.utf8, maxDepth: maxDepth, strict: strict)
+    }
+
+    /// Parses the bytes of an iCalendar file, which are UTF-8.
+    ///
+    /// Prefer this to decoding the file first: some producers fold a line in
+    /// the middle of a character, and only the bytes can be put together
+    /// again (see `Unfold.unfold(utf8:)`). Otherwise the same as
+    /// `parse(_:maxDepth:strict:)`.
+    public static func parse(utf8 bytes: some Sequence<UInt8>, maxDepth: Int = ComponentParser.defaultMaxDepth,
+                             strict: Bool = false) throws -> Calendar {
+        var lines = Unfold.unfold(utf8: bytes)
+        if let first = lines.first, first.unicodeScalars.first == "\u{FEFF}" {
+            lines[0] = String(first.unicodeScalars.dropFirst())
         }
-        let lines = Unfold.unfold(String(body))
         let root = try ComponentParser.parse(lines, maxDepth: maxDepth, strict: strict)
         guard root.name == "VCALENDAR" else {
             throw ComponentError.mismatchedEnd(root.name)
@@ -39,10 +49,11 @@ public struct Calendar: Sendable, Equatable {
     /// Serializes to iCalendar text with CRLF line breaks and 75-octet
     /// folding.
     public var serialized: String {
-        let unfolded = root.serialized
-        // Split on CRLF, fold each line, rejoin with CRLF.
-        let lines = unfolded.components(separatedBy: "\r\n")
-        let folded = lines.map { Fold.fold($0) }
-        return folded.joined(separator: "\r\n")
+        var out: [UInt8] = []
+        root.forEachLine { line in
+            Fold.append(line, to: &out)
+            out += [0x0D, 0x0A]
+        }
+        return String(decoding: out, as: UTF8.self)
     }
 }

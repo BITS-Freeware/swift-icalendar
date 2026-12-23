@@ -1,7 +1,7 @@
-/// A recurrence rule value (RFC 5545 3.8.5.3): `FREQ=...;PART=...`.
+/// A recurrence rule value (RFC 5545 section 3.3.10): `FREQ=...;PART=...`.
 ///
 /// This type parses and serializes the RRULE value. Recurrence expansion
-/// (producing the actual dates) is a separate concern (M5).
+/// (producing the actual dates) is the job of `RecurrenceSet`.
 public struct Recur: Sendable, Equatable, CustomStringConvertible {
     public enum Freq: String, Equatable, CaseIterable, Sendable {
         case secondly = "SECONDLY"
@@ -35,27 +35,61 @@ public struct Recur: Sendable, Equatable, CustomStringConvertible {
         self.parts = parts
     }
 
-    public var description: String {
-        parts.map { $0.description }.joined(separator: ";")
+    /// Makes a rule from typed parts. Those that are left out are not in the
+    /// rule.
+    ///
+    /// Nothing is checked here: see `validate()`. A rule can have a `count` or
+    /// an `until`, not both, and `until` has to be in UTC unless DTSTART is a
+    /// floating time. For an all-day event, `untilDate` is the last day.
+    public init(freq: Freq, interval: Int = 1, count: Int? = nil, until: ICalDateTime? = nil,
+                untilDate: ICalDate? = nil, byMonth: [Int] = [], byWeekNo: [Int] = [], byYearDay: [Int] = [],
+                byMonthDay: [Int] = [], byDay: [ByDay] = [], byHour: [Int] = [], byMinute: [Int] = [],
+                bySecond: [Int] = [], bySetPos: [Int] = [], wkst: Int? = nil) {
+        var parts = [Part(name: "FREQ", values: [freq.rawValue])]
+        func add(_ name: String, _ values: [String]) {
+            if !values.isEmpty { parts.append(Part(name: name, values: values)) }
+        }
+        if interval != 1 { add("INTERVAL", [String(interval)]) }
+        add("COUNT", count.map { [String($0)] } ?? [])
+        add("UNTIL", (until?.description ?? untilDate?.description).map { [$0] } ?? [])
+        for (name, numbers) in [("BYMONTH", byMonth), ("BYWEEKNO", byWeekNo), ("BYYEARDAY", byYearDay),
+                                ("BYMONTHDAY", byMonthDay)] {
+            add(name, numbers.map(String.init))
+        }
+        add("BYDAY", byDay.map(\.description))
+        for (name, numbers) in [("BYHOUR", byHour), ("BYMINUTE", byMinute), ("BYSECOND", bySecond),
+                                ("BYSETPOS", bySetPos)] {
+            add(name, numbers.map(String.init))
+        }
+        add("WKST", wkst.map { [ByDay(ordinal: nil, weekday: $0).description] } ?? [])
+        self.init(freq: freq, parts: parts)
     }
 
-    /// Parses an RRULE value. Returns nil for invalid input.
+    /// The rule as it is written. `freq` is always there, also if `parts`
+    /// doesn't have it.
+    public var description: String {
+        let written = hasPart("FREQ") ? parts : [Part(name: "FREQ", values: [freq.rawValue])] + parts
+        return written.map(\.description).joined(separator: ";")
+    }
+
+    /// Parses an RRULE value. Returns nil for a value that isn't a list of
+    /// `NAME=VALUE` parts with a FREQ. Names are turned into upper case.
+    ///
+    /// This checks the syntax only: see `validate()`.
     public static func parse(_ text: String) -> Recur? {
         var parts: [Part] = []
         var freq: Freq?
-        for chunk in text.split(separator: ";") {
-            let c = String(chunk)
-            guard let eq = c.firstIndex(of: "=") else { return nil }
-            let name = String(c[..<eq])
-            let value = String(c[c.index(after: eq)...])
-            let values = value.isEmpty ? [] : value.split(separator: ",").map(String.init)
-            if name == "FREQ" {
-                guard let f = Freq(rawValue: values.first ?? "") else { return nil }
-                freq = f
+        for chunk in text.utf8.split(separator: UInt8(ascii: ";")) {
+            guard let equals = chunk.firstIndex(of: UInt8(ascii: "=")) else { return nil }
+            let name = ASCII.uppercased(String(decoding: chunk[..<equals], as: UTF8.self))
+            let values = chunk[chunk.index(after: equals)...].split(separator: UInt8(ascii: ","))
+                .map { String(decoding: $0, as: UTF8.self) }
+            if name == "FREQ", freq == nil {
+                guard let value = values.first, let known = Freq(rawValue: ASCII.uppercased(value)) else { return nil }
+                freq = known
             }
             parts.append(Part(name: name, values: values))
         }
-        guard let f = freq else { return nil }
-        return Recur(freq: f, parts: parts)
+        return freq.map { Recur(freq: $0, parts: parts) }
     }
 }
