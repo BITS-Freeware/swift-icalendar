@@ -1,6 +1,6 @@
 /// The checks of one property: its name, its parameters, and its value.
 extension CalendarCheck {
-    mutating func checkProperty(_ property: Property, in component: String) {
+    mutating func checkProperty(_ property: ICalProperty, in component: String) {
         let name = ASCII.uppercased(property.name)
         if !ASCII.isName(name) || name == "BEGIN" || name == "END" {
             add(name, "\"\(name)\" is not a valid property name")
@@ -22,7 +22,7 @@ extension CalendarCheck {
     }
 
     /// The TZID of a date (RFC 5545 section 3.2.19).
-    private mutating func checkZone(_ property: Property, name: String) {
+    private mutating func checkZone(_ property: ICalProperty, name: String) {
         guard let tzid = property.tzid else { return }
         if property.date != nil {
             add(name, "a DATE can't have a TZID")
@@ -34,7 +34,7 @@ extension CalendarCheck {
     }
 
     /// What is wrong with a value, or `nil`.
-    private func problem(_ property: Property, name: String, type: PropertyType) -> String? {
+    private func problem(_ property: ICalProperty, name: String, type: PropertyType) -> String? {
         let value = property.value
         let isDate = property.parameterValue("VALUE").map { ASCII.sameName($0, "DATE") } ?? false
         func invalid(_ expected: String, unless isValid: Bool) -> String? {
@@ -90,7 +90,7 @@ extension CalendarCheck {
         return true
     }
 
-    private func startsProblem(_ property: Property, name: String, isDate: Bool) -> String? {
+    private func startsProblem(_ property: ICalProperty, name: String, isDate: Bool) -> String? {
         let form = property.parameterValue("VALUE").map(ASCII.uppercased) ?? "DATE-TIME"
         let isValid: (String) -> Bool
         switch form {

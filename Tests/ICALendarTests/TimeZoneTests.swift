@@ -63,16 +63,16 @@ final class TimeZoneTests: XCTestCase {
     END:VTIMEZONE
     """
 
-    private func calendar(_ vtz: String) -> ICALendar.Calendar {
+    private func calendar(_ vtz: String) -> ICalCalendar {
         let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + vtz + "\r\nEND:VCALENDAR"
-        return try! ICALendar.Calendar.parse(text)
+        return try! ICalCalendar.parse(text)
     }
 
     private func epoch(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0) -> Date {
         var c = DateComponents()
         c.year = y; c.month = m; c.day = d; c.hour = h; c.minute = min; c.second = 0
         c.timeZone = TimeZone(identifier: "UTC")
-        return Foundation.Calendar(identifier: .gregorian).date(from: c)!
+        return Calendar(identifier: .gregorian).date(from: c)!
     }
 
     func testOffsetWinter() throws {

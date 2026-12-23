@@ -7,13 +7,13 @@ public enum TimeZoneResolver {
     ///
     /// This reads the `VTIMEZONE` every time. To resolve more than a few,
     /// make a `CalendarTimeZones` once.
-    public static func resolve(_ tzid: String, in calendar: Calendar) -> ResolvedZone? {
+    public static func resolve(_ tzid: String, in calendar: ICalCalendar) -> ResolvedZone? {
         let definition = calendar.root.components("VTIMEZONE").first { $0.property("TZID")?.text == tzid }
         if let definition { return zone(tzid, definition: definition) }
         return system(tzid)
     }
 
-    static func zone(_ tzid: String, definition: Component) -> ResolvedZone {
+    static func zone(_ tzid: String, definition: ICalComponent) -> ResolvedZone {
         let table = ZoneTable(component: definition)
         return ResolvedZone(identifier: tzid, offsetAtSeconds: { table.offset(at: $0) })
     }
@@ -40,7 +40,7 @@ public struct CalendarTimeZones: Sendable {
     private var defined: [String: ResolvedZone] = [:]
 
     /// Reads the `VTIMEZONE` components of a calendar.
-    public init(_ calendar: Calendar) {
+    public init(_ calendar: ICalCalendar) {
         for definition in calendar.root.components("VTIMEZONE") {
             guard let tzid = definition.property("TZID")?.text, defined[tzid] == nil else { continue }
             defined[tzid] = TimeZoneResolver.zone(tzid, definition: definition)

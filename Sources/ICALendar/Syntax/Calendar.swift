@@ -1,8 +1,8 @@
 /// A complete iCalendar object: a `VCALENDAR` component (RFC 5545 section 3.6).
-public struct Calendar: Sendable, Equatable {
-    public var root: Component
+public struct ICalCalendar: Sendable, Equatable {
+    public var root: ICalComponent
 
-    public init(root: Component) {
+    public init(root: ICalComponent) {
         self.root = root
     }
 
@@ -23,7 +23,7 @@ public struct Calendar: Sendable, Equatable {
     /// One leading byte order mark (U+FEFF), as some producers write, is
     /// ignored.
     public static func parse(_ text: String, maxDepth: Int = ComponentParser.defaultMaxDepth,
-                             strict: Bool = false) throws -> Calendar {
+                             strict: Bool = false) throws -> ICalCalendar {
         try parse(utf8: text.utf8, maxDepth: maxDepth, strict: strict)
     }
 
@@ -34,7 +34,7 @@ public struct Calendar: Sendable, Equatable {
     /// again (see `Unfold.unfold(utf8:)`). Otherwise the same as
     /// `parse(_:maxDepth:strict:)`.
     public static func parse(utf8 bytes: some Sequence<UInt8>, maxDepth: Int = ComponentParser.defaultMaxDepth,
-                             strict: Bool = false) throws -> Calendar {
+                             strict: Bool = false) throws -> ICalCalendar {
         var lines = Unfold.unfold(utf8: bytes)
         if let first = lines.first, first.unicodeScalars.first == "\u{FEFF}" {
             lines[0] = String(first.unicodeScalars.dropFirst())
@@ -43,7 +43,7 @@ public struct Calendar: Sendable, Equatable {
         guard root.name == "VCALENDAR" else {
             throw ComponentError.mismatchedEnd(root.name)
         }
-        return Calendar(root: root)
+        return ICalCalendar(root: root)
     }
 
     /// Serializes to iCalendar text with CRLF line breaks and 75-octet

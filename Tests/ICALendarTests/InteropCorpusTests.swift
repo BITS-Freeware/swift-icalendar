@@ -42,19 +42,19 @@ final class InteropCorpusTests: XCTestCase {
     func testEveryFileParsesAndRoundTrips() {
         for name in files {
             let text = try! load(name)
-            let cal = try! Calendar.parse(text)
+            let cal = try! ICalCalendar.parse(text)
             XCTAssertEqual(cal.root.name, "VCALENDAR", "\(name): not a VCALENDAR")
             XCTAssertFalse(cal.root.subcomponents.isEmpty, "\(name): no subcomponents")
 
             let reserialized = cal.serialized
-            let reparsed = try! Calendar.parse(reserialized)
+            let reparsed = try! ICalCalendar.parse(reserialized)
             XCTAssertEqual(cal, reparsed, "\(name): round-trip mismatch")
         }
     }
 
     func testFoldedLineUnfoldsToLogicalLine() {
         let text = try! load("handwritten-folded-long-line.ics")
-        let cal = try! Calendar.parse(text)
+        let cal = try! ICalCalendar.parse(text)
         let event = cal.root.subcomponents.first!
         let desc = event.property("DESCRIPTION")
         XCTAssertNotNil(desc, "folded DESCRIPTION missing")
@@ -65,7 +65,7 @@ final class InteropCorpusTests: XCTestCase {
 
     func testEscapedTextRoundTrips() {
         let text = try! load("handwritten-escaped-text.ics")
-        let cal = try! Calendar.parse(text)
+        let cal = try! ICalCalendar.parse(text)
         let event = cal.root.subcomponents.first!
         let desc = event.property("DESCRIPTION")!
         // Escapes are preserved verbatim through parse + serialize.
@@ -74,7 +74,7 @@ final class InteropCorpusTests: XCTestCase {
 
     func testMultiAttendeePreservesAll() {
         let text = try! load("handwritten-multi-attendee.ics")
-        let cal = try! Calendar.parse(text)
+        let cal = try! ICalCalendar.parse(text)
         let event = cal.root.subcomponents.first!
         let attendees = event.properties.filter { $0.name == "ATTENDEE" }
         XCTAssertEqual(attendees.count, 4, "expected 4 ATTENDEE properties")
@@ -82,7 +82,7 @@ final class InteropCorpusTests: XCTestCase {
 
     func testRecurrenceIdOverrideKeepsBothEvents() {
         let text = try! load("handwritten-recurrence-id-override.ics")
-        let cal = try! Calendar.parse(text)
+        let cal = try! ICalCalendar.parse(text)
         let events = cal.root.subcomponents.filter { $0.name == "VEVENT" }
         XCTAssertEqual(events.count, 2, "expected 2 VEVENTs (master + override)")
         let override = events.first { $0.property("RECURRENCE-ID") != nil }

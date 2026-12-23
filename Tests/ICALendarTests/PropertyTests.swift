@@ -59,12 +59,12 @@ final class PropertyTests: XCTestCase {
     // MARK: Serialization
 
     func testSerializeSimple() {
-        let p = Property(name: "VERSION", value: "2.0")
+        let p = ICalProperty(name: "VERSION", value: "2.0")
         XCTAssertEqual(p.serialized, "VERSION:2.0")
     }
 
     func testSerializeParameters() {
-        let p = Property(
+        let p = ICalProperty(
             name: "ATTENDEE",
             parameters: [
                 .init(name: "ROLE", values: ["REQ-PARTICIPANT"]),
@@ -79,12 +79,12 @@ final class PropertyTests: XCTestCase {
     }
 
     func testSerializeQuotesWhenNeeded() {
-        let p = Property(name: "X", parameters: [.init(name: "NOTE", values: ["a,b"])], value: "v")
+        let p = ICalProperty(name: "X", parameters: [.init(name: "NOTE", values: ["a,b"])], value: "v")
         XCTAssertEqual(p.serialized, "X;NOTE=\"a,b\":v")
     }
 
     func testSerializeUnquotedWhenSafe() {
-        let p = Property(name: "X", parameters: [.init(name: "NOTE", values: ["plain"])], value: "v")
+        let p = ICalProperty(name: "X", parameters: [.init(name: "NOTE", values: ["plain"])], value: "v")
         XCTAssertEqual(p.serialized, "X;NOTE=plain:v")
     }
 

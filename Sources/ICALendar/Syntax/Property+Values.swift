@@ -1,5 +1,5 @@
 /// Typed access to the value and the parameters of a property.
-extension Property {
+extension ICalProperty {
     /// The first parameter with a name, ignoring case.
     public func parameter(_ name: String) -> Parameter? {
         parameters.first { ASCII.sameName($0.name, name) }

@@ -9,7 +9,7 @@ final class ValidatorTests: XCTestCase {
     private func dt(_ t: String) -> ICalDateTime { ICalDateTime.parse(t)! }
 
     /// A minimal, fully-valid calendar: VCALENDAR + one VEVENT.
-    private func validCalendar() -> ICALendar.Calendar {
+    private func validCalendar() -> ICalCalendar {
         var cal = CalendarBuilder()
         cal.version("2.0").prodID("-//Example//EN")
         var ev = ComponentBuilder("VEVENT")
@@ -19,8 +19,8 @@ final class ValidatorTests: XCTestCase {
         return cal.calendar
     }
 
-    private func hasIssue(_ cal: ICALendar.Calendar, _ prop: String,
-                          _ sev: ValidationIssue.Severity) -> Bool {
+    private func hasIssue(_ cal: ICalCalendar, _ prop: String,
+                          _ sev: ICalValidationIssue.Severity) -> Bool {
         CalendarValidator.validate(cal).contains {
             $0.property == prop && $0.severity == sev
         }

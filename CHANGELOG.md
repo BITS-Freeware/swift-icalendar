@@ -5,17 +5,19 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
 ### Added
-- `Calendar.recurringComponents(_:)`: every event, to-do, or journal entry with
+- `ICalCalendar.recurringComponents(_:)`: every event, to-do, or journal entry with
   all of its occurrences, from its RRULE, RDATE, and EXDATE, the components that
   change or cancel one of them, and the time zones. `RecurrenceSet(_:zones:)`
   does the same for one component.
 - `CalendarTimeZones`, which reads the time zones of a calendar once,
   `ResolvedZone(_:)` for a Foundation `TimeZone`, and `ResolvedZone.utc`.
-- `Calendar.parse(utf8:)` and `Unfold.unfold(utf8:)` for the bytes of a file. A
+- `ICalCalendar.parse(utf8:)` and `Unfold.unfold(utf8:)` for the bytes of a file. A
   line that was folded in the middle of a character is read correctly.
-- `Property.text`, `textList`, `textComponents`, `date`, `dateTime`, `duration`,
-  `recur`, `starts`, `tzid`, and `parameterValue(_:)`; `Component.properties(_:)`
+- `ICalProperty.text`, `textList`, `textComponents`, `date`, `dateTime`, `duration`,
+  `recur`, `starts`, `tzid`, and `parameterValue(_:)`; `ICalComponent.properties(_:)`
   and `components(_:)`. Names are found in any case.
 - `Recur(freq:interval:count:until:...)` with typed parts.
 - `ComponentBuilder`: all-day `due` and `recurrenceID`, `rdate` and `exdate` with
@@ -23,7 +25,7 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   duration.
 - `ICalPeriod` initializers, `ICalDuration.isStandard`, and `isValid` on dates and
   times.
-- `Calendar.parse(_:maxDepth:strict:)`, `ComponentParser.parse(_:maxDepth:strict:)`.
+- `ICalCalendar.parse(_:maxDepth:strict:)`, `ComponentParser.parse(_:maxDepth:strict:)`.
 - `Recur.validate()` and `RecurError`.
 - `Occurrences.Iterator.gaveUp` and `SetOccurrences.Iterator.gaveUp`.
 - `Sendable` conformances on the public value types.
@@ -89,8 +91,14 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   about three times faster to build.
 - A quoted parameter value may contain `;`.
 - Text escaping turns CRLF into `\n`, so builder text cannot inject lines.
-- `Calendar.parse` ignores a leading byte-order mark.
+- `ICalCalendar.parse` ignores a leading byte-order mark.
 - `RecurrenceSet` occurrences report `gaveUp` as well.
+
+### Changed (names)
+- **Four public types have new names**, because `Calendar` clashed with
+  Foundation's: use `ICalCalendar`, `ICalComponent`, `ICalProperty`, and
+  `ICalValidationIssue`. The old names still work, with a warning, except
+  `Calendar`.
 
 ### Changed (behavior)
 - An occurrence of a UTC DTSTART has its instant in `utc`, also without a zone.
@@ -102,13 +110,13 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `fbtype(_:)` are deprecated: iCalendar has no such properties.
 - Control characters, which a calendar can't have, are left out when reading.
 - Both DTEND and DURATION is an error for the validator, not a warning.
-- `Calendar.parse` throws for a `BEGIN:` with no component name
+- `ICalCalendar.parse` throws for a `BEGIN:` with no component name
   (`malformedLine`) and nesting deeper than 256 (`nestingTooDeep`); these
   inputs were previously accepted silently or crashed. Parsing otherwise
   stays lenient by default, as in 0.1.0: lines with no colon are skipped,
   content after the calendar is ignored and a truncated calendar is closed
   at the end of the input. The new `strict: true` parameter on
-  `Calendar.parse` and `ComponentParser.parse` throws for those instead
+  `ICalCalendar.parse` and `ComponentParser.parse` throws for those instead
   (`malformedLine`, `trailingContent`, `unexpectedEnd`).
 - BYDAY ordinals outside 1...53 are invalid: `Recur.byDay` drops the token
   and the rule expands to nothing.

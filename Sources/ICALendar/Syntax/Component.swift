@@ -3,11 +3,11 @@
 ///
 /// Items are kept in the order they appear so that a parsed calendar
 /// serializes back byte-for-byte (after normalization).
-public struct Component: Sendable, Equatable {
+public struct ICalComponent: Sendable, Equatable {
     /// One entry in a component's body: either a property or a subcomponent.
     public enum Item: Sendable, Equatable {
-        case property(Property)
-        case component(Component)
+        case property(ICalProperty)
+        case component(ICalComponent)
     }
 
     public let name: String
@@ -20,14 +20,14 @@ public struct Component: Sendable, Equatable {
 
     // MARK: Convenience accessors
 
-    public var properties: [Property] {
+    public var properties: [ICalProperty] {
         items.compactMap {
             if case .property(let p) = $0 { return p }
             return nil
         }
     }
 
-    public var subcomponents: [Component] {
+    public var subcomponents: [ICalComponent] {
         items.compactMap {
             if case .component(let c) = $0 { return c }
             return nil
@@ -35,31 +35,31 @@ public struct Component: Sendable, Equatable {
     }
 
     /// The first property with the given name, if any. Case is ignored.
-    public func property(_ name: String) -> Property? {
+    public func property(_ name: String) -> ICalProperty? {
         for case .property(let property) in items where ASCII.sameName(property.name, name) { return property }
         return nil
     }
 
     /// Every property with the given name, in order. Case is ignored.
-    public func properties(_ name: String) -> [Property] {
+    public func properties(_ name: String) -> [ICalProperty] {
         properties.filter { ASCII.sameName($0.name, name) }
     }
 
     /// The first subcomponent with the given name, if any. Case is ignored.
-    public func component(_ name: String) -> Component? {
+    public func component(_ name: String) -> ICalComponent? {
         for case .component(let component) in items where ASCII.sameName(component.name, name) { return component }
         return nil
     }
 
     /// Every subcomponent with the given name, in order. Case is ignored.
-    public func components(_ name: String) -> [Component] {
+    public func components(_ name: String) -> [ICalComponent] {
         subcomponents.filter { ASCII.sameName($0.name, name) }
     }
 
     // MARK: Serialization
 
     /// The content lines, each ended by a CRLF and none of them folded. See
-    /// `Property.serialized` for what keeps the structure intact.
+    /// `ICalProperty.serialized` for what keeps the structure intact.
     public var serialized: String {
         var out: [UInt8] = []
         forEachLine { out += $0 + [0x0D, 0x0A] }
@@ -128,7 +128,7 @@ public enum ComponentParser {
     ///   `.malformedLine` for a non-blank line with no `:`, no valid name, or a
     ///   control character.
     public static func parse(_ lines: [String], maxDepth: Int = defaultMaxDepth,
-                             strict: Bool = false) throws -> Component {
+                             strict: Bool = false) throws -> ICalComponent {
         var i = 0
         while i < lines.count, lines[i].isEmpty { i += 1 }
         guard i < lines.count, let name = value(of: lines[i], afterKeyword: "BEGIN:") else {
@@ -157,14 +157,14 @@ public enum ComponentParser {
         return ASCII.uppercased(String(decoding: name, as: UTF8.self))
     }
 
-    private static func isStrictlyValid(_ line: String, _ property: Property) -> Bool {
+    private static func isStrictlyValid(_ line: String, _ property: ICalProperty) -> Bool {
         ASCII.isName(property.name) && !line.utf8.contains(where: ContentText.isControl)
     }
 
     private static func parseBody(name: String, lines: [String], from i: inout Int,
-                                  depth: Int, maxDepth: Int, strict: Bool) throws -> Component {
+                                  depth: Int, maxDepth: Int, strict: Bool) throws -> ICalComponent {
         guard depth <= maxDepth else { throw ComponentError.nestingTooDeep(limit: maxDepth) }
-        var items: [Component.Item] = []
+        var items: [ICalComponent.Item] = []
         while i < lines.count {
             let line = lines[i]
             if let subName = value(of: line, afterKeyword: "BEGIN:") {
@@ -176,7 +176,7 @@ public enum ComponentParser {
             } else if let endName = value(of: line, afterKeyword: "END:") {
                 guard endName == name else { throw ComponentError.mismatchedEnd(endName) }
                 i += 1
-                return Component(name: name, items: items)
+                return ICalComponent(name: name, items: items)
             } else {
                 if let p = PropertyParser.parse(line), !strict || isStrictlyValid(line, p) {
                     items.append(.property(p))
@@ -187,6 +187,6 @@ public enum ComponentParser {
             }
         }
         guard !strict else { throw ComponentError.unexpectedEnd }
-        return Component(name: name, items: items)
+        return ICalComponent(name: name, items: items)
     }
 }

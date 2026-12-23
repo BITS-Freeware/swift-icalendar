@@ -1,4 +1,4 @@
-/// Pure Gregorian date math. No Foundation `Calendar`, so the results are
+/// Pure Gregorian date math. No Foundation `ICalCalendar`, so the results are
 /// identical on every platform and every run. Used by the recurrence engine
 /// (M5) and the time-zone transition table (M4).
 public enum Gregorian {

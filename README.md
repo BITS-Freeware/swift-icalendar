@@ -6,7 +6,7 @@ or later; works on macOS, iOS, and Linux. No dependencies.
 
 Untrusted input is safe to parse: malformed or hostile calendars throw
 errors rather than crash (nesting is limited to 256 levels by default, see
-`Calendar.parse(_:maxDepth:strict:)`). Parsing is lenient by default;
+`ICalCalendar.parse(_:maxDepth:strict:)`). Parsing is lenient by default;
 pass `strict: true` to reject stray lines, trailing content, and truncated
 input.
 
@@ -18,7 +18,7 @@ cases from python-dateutil, and the time zones against the system's.
 ```swift
 import ICALendar
 
-let cal = try Calendar.parse(icsText)
+let cal = try ICalCalendar.parse(icsText)
 let text = cal.serialized            // canonical form, ready to send
 
 // When does each event take place? Rules, exceptions, moved and cancelled
@@ -43,7 +43,7 @@ for issue in CalendarValidator.validate(new.calendar) { print(issue.path, issue.
 ## Add it to a package
 
 ```swift
-.package(url: "https://github.com/BITS-Freeware/swift-icalendar.git", from: "0.1.0")
+.package(url: "https://github.com/BITS-Freeware/swift-icalendar.git", from: "0.2.0")
 ```
 
 The product and the module are called `ICALendar`.
@@ -52,7 +52,7 @@ See [docs/API.md](docs/API.md) for the full API guide with examples.
 
 ## Status
 
-Released: **v0.1.0**. See [CHANGELOG.md](CHANGELOG.md),
+Released: **v0.2.0**. See [CHANGELOG.md](CHANGELOG.md),
 [ROADMAP.md](ROADMAP.md), and [STATUS.md](STATUS.md).
 
 ## License
