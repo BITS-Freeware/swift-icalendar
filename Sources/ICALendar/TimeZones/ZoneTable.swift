@@ -52,7 +52,7 @@ struct ZoneTable: Sendable {
     /// The offset before the first onset.
     private var firstOffset = 0
 
-    init(component: Component) {
+    init(component: ICalComponent) {
         var first: (utc: Int, offsetFrom: Int)?
         for part in component.subcomponents where part.name == "STANDARD" || part.name == "DAYLIGHT" {
             guard let offsetTo = part.property("TZOFFSETTO").flatMap({ ICalUTCOffset.parse($0.value) })?.seconds,

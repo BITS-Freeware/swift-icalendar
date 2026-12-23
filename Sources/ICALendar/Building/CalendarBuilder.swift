@@ -1,14 +1,14 @@
 /// A fluent builder for iCalendar components and full calendars.
 ///
-/// The builder wraps `Component` and offers typed helpers for the common
+/// The builder wraps `ICalComponent` and offers typed helpers for the common
 /// property/value combinations, so a calendar can be constructed in code
-/// without hand-assembling `Property` values. The underlying `Component`
+/// without hand-assembling `ICalProperty` values. The underlying `ICalComponent`
 /// is still reachable via `component` for anything the helpers don't cover.
 public final class ComponentBuilder {
-    public var component: Component
+    public var component: ICalComponent
 
     public init(_ name: String) {
-        self.component = Component(name: name)
+        self.component = ICalComponent(name: name)
     }
 
     // MARK: - Generic property helpers
@@ -16,14 +16,14 @@ public final class ComponentBuilder {
     /// Adds a plain property with a raw (already-escaped) value.
     @discardableResult
     public func property(_ name: String, _ value: String) -> Self {
-        component.items.append(.property(Property(name: name, value: value)))
+        component.items.append(.property(ICalProperty(name: name, value: value)))
         return self
     }
 
     /// Adds a TEXT property, escaping the raw text per RFC 5545 3.3.11.
     @discardableResult
     public func text(_ name: String, _ value: String) -> Self {
-        component.items.append(.property(Property(name: name, value: TextEscape.escape(value))))
+        component.items.append(.property(ICalProperty(name: name, value: TextEscape.escape(value))))
         return self
     }
 
@@ -31,9 +31,9 @@ public final class ComponentBuilder {
     /// UTC can't have one, and `tzid` is left out then.
     @discardableResult
     public func dateTime(_ name: String, _ value: ICalDateTime, tzid: String? = nil) -> Self {
-        var params: [Property.Parameter] = []
-        if let tzid, value.kind != .utc { params.append(Property.Parameter(name: "TZID", values: [tzid])) }
-        component.items.append(.property(Property(name: name, parameters: params, value: value.description)))
+        var params: [ICalProperty.Parameter] = []
+        if let tzid, value.kind != .utc { params.append(ICalProperty.Parameter(name: "TZID", values: [tzid])) }
+        component.items.append(.property(ICalProperty(name: name, parameters: params, value: value.description)))
         return self
     }
 
@@ -72,36 +72,36 @@ public final class ComponentBuilder {
     /// Adds a DURATION property.
     @discardableResult
     public func duration(_ name: String, _ value: ICalDuration) -> Self {
-        component.items.append(.property(Property(name: name, value: value.description)))
+        component.items.append(.property(ICalProperty(name: name, value: value.description)))
         return self
     }
 
     /// Adds a recurrence rule (RRULE) property.
     @discardableResult
     public func recur(_ name: String, _ value: Recur) -> Self {
-        component.items.append(.property(Property(name: name, value: value.description)))
+        component.items.append(.property(ICalProperty(name: name, value: value.description)))
         return self
     }
 
     /// Adds a BOOLEAN property.
     @discardableResult
     public func boolean(_ name: String, _ value: Bool) -> Self {
-        component.items.append(.property(Property(name: name, value: ICalValue.Boolean(value).description)))
+        component.items.append(.property(ICalProperty(name: name, value: ICalValue.Boolean(value).description)))
         return self
     }
 
     /// Adds an INTEGER property.
     @discardableResult
     public func integer(_ name: String, _ value: Int) -> Self {
-        component.items.append(.property(Property(name: name, value: ICalValue.Integer(value).description)))
+        component.items.append(.property(ICalProperty(name: name, value: ICalValue.Integer(value).description)))
         return self
     }
 
     /// Adds a property with a single named parameter and a raw value.
     @discardableResult
     public func property(_ name: String, parameter: (String, String), value: String) -> Self {
-        let p = Property.Parameter(name: parameter.0, values: [parameter.1])
-        component.items.append(.property(Property(name: name, parameters: [p], value: value)))
+        let p = ICalProperty.Parameter(name: parameter.0, values: [parameter.1])
+        component.items.append(.property(ICalProperty(name: name, parameters: [p], value: value)))
         return self
     }
 
@@ -141,9 +141,9 @@ public final class ComponentBuilder {
     @discardableResult public func recurrenceID(_ v: ICalDate) -> Self { date("RECURRENCE-ID", v) }
     @discardableResult public func organizer(_ v: String) -> Self { property("ORGANIZER", v) }
     @discardableResult public func attendee(_ v: String, role: String = "REQ-PARTICIPANT", partStat: String? = nil) -> Self {
-        var params: [Property.Parameter] = [Property.Parameter(name: "ROLE", values: [role])]
-        if let partStat { params.append(Property.Parameter(name: "PARTSTAT", values: [partStat])) }
-        component.items.append(.property(Property(name: "ATTENDEE", parameters: params, value: v)))
+        var params: [ICalProperty.Parameter] = [ICalProperty.Parameter(name: "ROLE", values: [role])]
+        if let partStat { params.append(ICalProperty.Parameter(name: "PARTSTAT", values: [partStat])) }
+        component.items.append(.property(ICalProperty(name: "ATTENDEE", parameters: params, value: v)))
         return self
     }
     @discardableResult public func due(_ v: ICalDateTime, tzid: String? = nil) -> Self { dateTime("DUE", v, tzid: tzid) }
@@ -209,7 +209,7 @@ public final class CalendarBuilder {
     @discardableResult public func subcomponent(_ b: ComponentBuilder) -> Self { builder.subcomponent(b); return self }
 
     /// The finished calendar.
-    public var calendar: Calendar { Calendar(root: builder.component) }
+    public var calendar: ICalCalendar { ICalCalendar(root: builder.component) }
 
     /// Serializes the built calendar to iCalendar text.
     public var serialized: String { calendar.serialized }

@@ -88,7 +88,7 @@ final class CalendarBuilderTests: XCTestCase {
         cal.event(ev)
 
         let once = cal.serialized
-        let reparsed = try! Calendar.parse(once)
+        let reparsed = try! ICalCalendar.parse(once)
         let twice = reparsed.serialized
         XCTAssertEqual(once, twice)
     }

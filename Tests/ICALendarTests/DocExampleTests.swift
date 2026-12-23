@@ -19,8 +19,8 @@ final class DocExampleTests: XCTestCase {
         END:VEVENT
         END:VCALENDAR
         """
-        let cal = try! Calendar.parse(text)
-        let again = try! Calendar.parse(cal.serialized)
+        let cal = try! ICalCalendar.parse(text)
+        let again = try! ICalCalendar.parse(cal.serialized)
         XCTAssertEqual(cal, again)
     }
 
@@ -34,7 +34,7 @@ final class DocExampleTests: XCTestCase {
         END:VEVENT
         END:VCALENDAR
         """
-        let cal = try! Calendar.parse(text)
+        let cal = try! ICalCalendar.parse(text)
         var found: (String?, String?) = (nil, nil)
         for event in cal.root.subcomponents where event.name == "VEVENT" {
             found = (event.property("SUMMARY")?.value,
@@ -55,7 +55,7 @@ final class DocExampleTests: XCTestCase {
                     .dtstart(ICalDateTime.parse("20260115T090000Z")!)
                     .summary("Team sync")
             )
-        let parsed = try! Calendar.parse(cal.serialized)
+        let parsed = try! ICalCalendar.parse(cal.serialized)
         XCTAssertEqual(parsed.root.subcomponents.first?.name, "VEVENT")
         XCTAssertEqual(parsed.root.subcomponents.first?.property("SUMMARY")?.value,
                        "Team sync")
@@ -88,7 +88,7 @@ final class DocExampleTests: XCTestCase {
     }
 
     func testRecurringComponentsOfACalendar() throws {
-        let cal = try Calendar.parse(utf8: Array("""
+        let cal = try ICalCalendar.parse(utf8: Array("""
         BEGIN:VCALENDAR
         BEGIN:VEVENT
         UID:alice-1@example.com

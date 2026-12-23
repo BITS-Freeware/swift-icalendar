@@ -61,8 +61,8 @@ final class FuzzTests: XCTestCase {
     }
 
     /// Exercises everything reachable from a parsed calendar.
-    private func exercise(_ cal: ICALendar.Calendar) {
-        XCTAssertEqual(try? ICALendar.Calendar.parse(cal.serialized), cal)
+    private func exercise(_ cal: ICalCalendar) {
+        XCTAssertEqual(try? ICalCalendar.parse(cal.serialized), cal)
         _ = CalendarValidator.validate(cal)
         var stack = [cal.root]
         while let c = stack.popLast() {
@@ -102,7 +102,7 @@ final class FuzzTests: XCTestCase {
         for i in 0..<cases {
             let input = mutate(g.pick(seeds), &g)
             if env["ICAL_FUZZ_TRACE"] != nil { print("FUZZ", i) }
-            guard let cal = try? ICALendar.Calendar.parse(input) else { continue }
+            guard let cal = try? ICalCalendar.parse(input) else { continue }
             parsed += 1
             exercise(cal)
         }

@@ -6,7 +6,7 @@ or later; works on macOS, iOS, and Linux. No dependencies.
 
 Untrusted input is safe to parse: malformed or hostile calendars throw
 errors rather than crash (nesting is limited to 256 levels by default, see
-`Calendar.parse(_:maxDepth:strict:)`). Parsing is lenient by default;
+`ICalCalendar.parse(_:maxDepth:strict:)`). Parsing is lenient by default;
 pass `strict: true` to reject stray lines, trailing content, and truncated
 input.
 
@@ -18,7 +18,7 @@ cases from python-dateutil, and the time zones against the system's.
 ```swift
 import ICALendar
 
-let cal = try Calendar.parse(icsText)
+let cal = try ICalCalendar.parse(icsText)
 let text = cal.serialized            // canonical form, ready to send
 
 // When does each event take place? Rules, exceptions, moved and cancelled

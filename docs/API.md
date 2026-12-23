@@ -27,8 +27,8 @@ import ICALendar
 
 ## Parsing and serializing
 
-`Calendar.parse` takes the text of an iCalendar document and returns a
-`Calendar`. `serialized` produces the canonical text form (unfolding,
+`ICalCalendar.parse` takes the text of an iCalendar document and returns a
+`ICalCalendar`. `serialized` produces the canonical text form (unfolding,
 folding at 75 octets, and TEXT escaping are all handled for you).
 
 ```swift
@@ -45,14 +45,14 @@ END:VEVENT
 END:VCALENDAR
 """
 
-let cal = try Calendar.parse(text)
+let cal = try ICalCalendar.parse(text)
 let out = cal.serialized
 ```
 
-`Calendar` is `Equatable`, so round-tripping is a one-liner:
+`ICalCalendar` is `Equatable`, so round-tripping is a one-liner:
 
 ```swift
-let again = try Calendar.parse(cal.serialized)
+let again = try ICalCalendar.parse(cal.serialized)
 assert(cal == again)
 ```
 
@@ -60,15 +60,15 @@ To read a file, give `parse(utf8:)` its bytes. Some producers fold a long line
 in the middle of a character, and decoding the file first would damage it:
 
 ```swift
-let cal = try Calendar.parse(utf8: Data(contentsOf: file))
+let cal = try ICalCalendar.parse(utf8: Data(contentsOf: file))
 ```
 
-The type is called `Calendar`, like Foundation's. In a file that imports both,
+The type is called `ICalCalendar`, like Foundation's. In a file that imports both,
 write `ICALendar.Calendar`.
 
 ## The component tree
 
-A `Calendar` wraps a `root` `Component` (the `VCALENDAR`). Each `Component`
+A `ICalCalendar` wraps a `root` `ICalComponent` (the `VCALENDAR`). Each `ICalComponent`
 has a `name`, a flat `items` list, and two convenience views:
 
 - `properties` : the property items in order.
@@ -85,7 +85,7 @@ for event in cal.root.subcomponents where event.name == "VEVENT" {
 `property(_:)`, `properties(_:)`, `component(_:)`, and `components(_:)` find
 items by name, in any case.
 
-A `Property` has a `name`, a `value`, and `parameters`, each with a name and a
+A `ICalProperty` has a `name`, a `value`, and `parameters`, each with a name and a
 list of values. The `value` is the text as it is in the calendar. These read it:
 
 | Accessor | For |
@@ -128,7 +128,7 @@ for Sunday to 6 for Saturday.
 ## Building a calendar
 
 `CalendarBuilder` is a fluent, reference-type builder. Start from the
-calendar, add subcomponents, and read back the `Calendar` or its
+calendar, add subcomponents, and read back the `ICalCalendar` or its
 `serialized` text.
 
 ```swift
@@ -214,7 +214,7 @@ out and doesn't count toward COUNT (section 3.3.10).
 
 ## Validation
 
-`CalendarValidator.validate` returns a list of `ValidationIssue`s (path,
+`CalendarValidator.validate` returns a list of `ICalValidationIssue`s (path,
 optional property, message, and a `severity`). It checks which properties a
 component has and how often, the type and range of their values, and rules
 between them: an end after the start, an UNTIL of the right type, a VTIMEZONE for
@@ -229,16 +229,16 @@ for issue in issues where issue.severity == .error {
 
 ## Error handling
 
-`Calendar.parse` throws on malformed input, such as an unbalanced
+`ICalCalendar.parse` throws on malformed input, such as an unbalanced
 `BEGIN`/`END`. Value-type `parse` functions return `nil` instead of throwing, so you can
 use optional binding for partial input.
 
-`Calendar.parse` throws `ComponentError`: `.missingBegin`, `.mismatchedEnd`
+`ICalCalendar.parse` throws `ComponentError`: `.missingBegin`, `.mismatchedEnd`
 for an unbalanced `END`, `.malformedLine` for a `BEGIN:` with no name, and
 `.nestingTooDeep` past `maxDepth` (default 256). By default it is lenient,
 as in 0.1.0: lines without a colon are skipped, anything after the
 `VCALENDAR` is ignored and a truncated calendar is closed at the end of the
-input. `Calendar.parse(text, strict: true)` throws for those instead:
+input. `ICalCalendar.parse(text, strict: true)` throws for those instead:
 `.unexpectedEnd` for truncated input, `.trailingContent` when anything
 follows the `VCALENDAR` (for example a second one), and `.malformedLine` for
 a line without a colon or a valid name, or with a control character. `BEGIN`/`END` and

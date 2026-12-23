@@ -4,7 +4,6 @@ import XCTest
 
 /// Rules, recurrence sets, and time zones against RFC 5545.
 final class ReviewRecurrenceTests: XCTestCase {
-    private typealias Calendar = ICALendar.Calendar
 
     private func dates(_ rule: String, _ start: String, zone: ResolvedZone? = nil, limit: Int = 10) throws -> [String] {
         let engine = RecurrenceEngine(rule: try XCTUnwrap(Recur.parse(rule)), dtstart: ICalDateTime.parse(start)!, zone: zone)
@@ -113,8 +112,8 @@ final class ReviewRecurrenceTests: XCTestCase {
         END:VTIMEZONE
         """
 
-    private func calendar(_ body: String) throws -> Calendar {
-        try Calendar.parse("BEGIN:VCALENDAR\n" + body + "\nEND:VCALENDAR\n")
+    private func calendar(_ body: String) throws -> ICalCalendar {
+        try ICalCalendar.parse("BEGIN:VCALENDAR\n" + body + "\nEND:VCALENDAR\n")
     }
 
     func testComponentsWithTheirOccurrences() throws {

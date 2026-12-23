@@ -30,13 +30,13 @@ final class VerificationParsingTests: XCTestCase {
 
     func testRealWorldCalendarParsesAndRoundTrips() throws {
         let text = Self.realWorld.joined(separator: "\r\n") + "\r\n"
-        let cal = try Calendar.parse(text)
+        let cal = try ICalCalendar.parse(text)
         XCTAssertEqual(cal.root.subcomponents.map { $0.name }, ["VTIMEZONE", "VEVENT", "VEVENT"])
         let event = cal.root.subcomponents[1]
         XCTAssertEqual(event.property("SUMMARY")?.value,
                        "Weekly sync with a summary long enough that a producer folded it across two lines")
         XCTAssertEqual(event.subcomponents.map { $0.name }, ["VALARM"])
-        let reparsed = try Calendar.parse(cal.serialized)
+        let reparsed = try ICalCalendar.parse(cal.serialized)
         XCTAssertEqual(reparsed, cal)
         XCTAssertEqual(reparsed.serialized, cal.serialized)
     }
@@ -47,26 +47,26 @@ final class VerificationParsingTests: XCTestCase {
         let lines = Self.realWorld
         for n in 0..<lines.count {
             let text = lines.prefix(n).joined(separator: "\r\n")
-            XCTAssertThrowsError(try Calendar.parse(text, strict: true), "prefix of \(n) lines")
-            XCTAssertThrowsError(try Calendar.parse(text + "\r\n", strict: true), "prefix of \(n) lines + CRLF")
+            XCTAssertThrowsError(try ICalCalendar.parse(text, strict: true), "prefix of \(n) lines")
+            XCTAssertThrowsError(try ICalCalendar.parse(text + "\r\n", strict: true), "prefix of \(n) lines + CRLF")
         }
     }
 
     func testNamesAreUpperCasedButValuesAndParametersAreNot() throws {
         let text = "BEGIN:VCALENDAR\r\nx-wr-calname;x-Lang=en-GB:My Cal\r\nEND:VCALENDAR\r\n"
-        let cal = try Calendar.parse(text)
+        let cal = try ICalCalendar.parse(text)
         let p = try XCTUnwrap(cal.root.property("X-WR-CALNAME"))
         XCTAssertEqual(p.value, "My Cal")
-        XCTAssertEqual(p.parameters, [Property.Parameter(name: "x-Lang", values: ["en-GB"])])
+        XCTAssertEqual(p.parameters, [ICalProperty.Parameter(name: "x-Lang", values: ["en-GB"])])
         XCTAssertEqual(cal.serialized, "BEGIN:VCALENDAR\r\nX-WR-CALNAME;x-Lang=en-GB:My Cal\r\nEND:VCALENDAR\r\n")
-        XCTAssertEqual(try Calendar.parse(cal.serialized), cal)
+        XCTAssertEqual(try ICalCalendar.parse(cal.serialized), cal)
     }
 
     /// A quoted parameter value may contain `;` (RFC 5545 3.1 quoted-string).
     func testQuotedParameterValueKeepsSemicolon() throws {
         let p = try XCTUnwrap(PropertyParser.parse("ATTENDEE;CN=\"Doe; Jane\";ROLE=CHAIR:mailto:jane@example.com"))
-        XCTAssertEqual(p.parameters, [Property.Parameter(name: "CN", values: ["Doe; Jane"]),
-                                      Property.Parameter(name: "ROLE", values: ["CHAIR"])])
+        XCTAssertEqual(p.parameters, [ICalProperty.Parameter(name: "CN", values: ["Doe; Jane"]),
+                                      ICalProperty.Parameter(name: "ROLE", values: ["CHAIR"])])
         XCTAssertEqual(p.value, "mailto:jane@example.com")
         XCTAssertEqual(PropertyParser.parse(p.serialized), p)
     }
@@ -80,7 +80,7 @@ final class VerificationParsingTests: XCTestCase {
         var ev = ComponentBuilder("VEVENT")
         ev.uid("1@example.com").summary("x\r\nATTENDEE:mailto:mallory@example.com")
         cal.event(ev)
-        let parsed = try Calendar.parse(cal.serialized)
+        let parsed = try ICalCalendar.parse(cal.serialized)
         let event = try XCTUnwrap(parsed.root.component("VEVENT"))
         XCTAssertNil(event.property("ATTENDEE"))
         XCTAssertEqual(event.property("SUMMARY").map { TextEscape.unescape($0.value) },
@@ -88,15 +88,15 @@ final class VerificationParsingTests: XCTestCase {
     }
 
     func testLeadingByteOrderMarkIsIgnored() throws {
-        let cal = try Calendar.parse("\u{FEFF}BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n")
+        let cal = try ICalCalendar.parse("\u{FEFF}BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n")
         XCTAssertEqual(cal.root.property("VERSION")?.value, "2.0")
-        XCTAssertThrowsError(try Calendar.parse("\u{FEFF}\u{FEFF}BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n"))
+        XCTAssertThrowsError(try ICalCalendar.parse("\u{FEFF}\u{FEFF}BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n"))
     }
 
     // MARK: VTIMEZONE UNTIL
 
     private func offset(_ tz: String, _ tzid: String, at utc: String) throws -> Int {
-        let cal = try Calendar.parse(tz)
+        let cal = try ICalCalendar.parse(tz)
         let zone = try XCTUnwrap(TimeZoneResolver.resolve(tzid, in: cal))
         return zone.offset(atUTC: Date(timeIntervalSince1970: TimeInterval(ICalDateTime.parse(utc)!.wallSeconds)))
     }

@@ -3,11 +3,10 @@ import XCTest
 
 /// Content lines, values, the builder, and the validator against RFC 5545.
 final class ReviewSyntaxTests: XCTestCase {
-    private typealias Calendar = ICALendar.Calendar
 
-    private func event(_ lines: String...) throws -> Component {
+    private func event(_ lines: String...) throws -> ICalComponent {
         let text = (["BEGIN:VCALENDAR", "BEGIN:VEVENT"] + lines + ["END:VEVENT", "END:VCALENDAR"]).joined(separator: "\r\n")
-        return try XCTUnwrap(Calendar.parse(text).root.component("VEVENT"))
+        return try XCTUnwrap(ICalCalendar.parse(text).root.component("VEVENT"))
     }
 
     // MARK: - Content lines
@@ -16,7 +15,7 @@ final class ReviewSyntaxTests: XCTestCase {
     func testFoldInsideACharacter() throws {
         let bytes = Array("BEGIN:VCALENDAR\r\nX-A:".utf8) + [0xC3] + Array("\r\n ".utf8) + [0xA9]
             + Array("\r\nEND:VCALENDAR\r\n".utf8)
-        XCTAssertEqual(try Calendar.parse(utf8: bytes).root.property("X-A")?.value, "é")
+        XCTAssertEqual(try ICalCalendar.parse(utf8: bytes).root.property("X-A")?.value, "é")
     }
 
     func testFoldKeepsCharactersWholeWithinTheLimit() {
@@ -35,7 +34,7 @@ final class ReviewSyntaxTests: XCTestCase {
         XCTAssertEqual(property.parameterValue("p"), "a\u{301}")
         XCTAssertEqual(TextEscape.escape(";\u{301},\u{301}"), "\\;\u{301}\\,\u{301}")
         XCTAssertEqual(TextEscape.unescape("\\n\u{301}"), "\n\u{301}")
-        XCTAssertEqual(Property.Parameter(name: "P", values: ["a:\u{301}"]).description, "P=\"a:\u{301}\"")
+        XCTAssertEqual(ICalProperty.Parameter(name: "P", values: ["a:\u{301}"]).description, "P=\"a:\u{301}\"")
     }
 
     func testCapitalNEscapeIsANewline() {
@@ -44,7 +43,7 @@ final class ReviewSyntaxTests: XCTestCase {
 
     /// RFC 6868: a quote and a line break in a parameter value.
     func testParameterValueEscapes() throws {
-        let property = Property(name: "ATTENDEE", parameters: [.init(name: "CN", values: ["A \"B\" ^ C\nD", "e"])],
+        let property = ICalProperty(name: "ATTENDEE", parameters: [.init(name: "CN", values: ["A \"B\" ^ C\nD", "e"])],
                                 value: "mailto:alice@example.com")
         XCTAssertEqual(property.serialized, "ATTENDEE;CN=A ^'B^' ^^ C^nD,e:mailto:alice@example.com")
         XCTAssertEqual(PropertyParser.parse(property.serialized), property)
@@ -52,13 +51,13 @@ final class ReviewSyntaxTests: XCTestCase {
     }
 
     func testNothingCanAddALine() throws {
-        var event = Component(name: "VEVENT\r\nX:1")
+        var event = ICalComponent(name: "VEVENT\r\nX:1")
         event.items = [
-            .property(Property(name: "A\r\nB:c;d", parameters: [.init(name: "P\nQ=;", values: ["x\r\nEND:VEVENT"])],
+            .property(ICalProperty(name: "A\r\nB:c;d", parameters: [.init(name: "P\nQ=;", values: ["x\r\nEND:VEVENT"])],
                                value: "one\r\nEND:VEVENT\rtwo\u{0}")),
-            .property(Property(name: "END", value: "VEVENT")),
+            .property(ICalProperty(name: "END", value: "VEVENT")),
         ]
-        let text = Calendar(root: Component(name: "VCALENDAR", items: [.component(event)])).serialized
+        let text = ICalCalendar(root: ICalComponent(name: "VCALENDAR", items: [.component(event)])).serialized
         XCTAssertEqual(text, "BEGIN:VCALENDAR\r\nBEGIN:VEVENT--X:1\r\n"
             + "A--B-c-d;P-Q--=\"x^nEND:VEVENT\":one\\nEND:VEVENT\\ntwo\r\n"
             + "X-END:VEVENT\r\nEND:VEVENT--X:1\r\nEND:VCALENDAR\r\n")
@@ -67,13 +66,13 @@ final class ReviewSyntaxTests: XCTestCase {
     func testStrictParsingRefusesBadNamesAndControlCharacters() {
         for line in ["B@D:1", ":1", "X-A:\u{1}", "X-A;\"P\"=1:2", "END;X=1:VCALENDAR"] {
             let text = "BEGIN:VCALENDAR\r\n\(line)\r\nEND:VCALENDAR\r\n"
-            XCTAssertThrowsError(try Calendar.parse(text, strict: true), line)
-            XCTAssertNoThrow(try Calendar.parse(text), line)
+            XCTAssertThrowsError(try ICalCalendar.parse(text, strict: true), line)
+            XCTAssertNoThrow(try ICalCalendar.parse(text), line)
         }
     }
 
     func testNamesAreFoundInAnyCaseAndSpacesAtTheEndAreIgnored() throws {
-        let calendar = try Calendar.parse("BEGIN:VCALENDAR \r\nX-a;tzid=B:1\r\nEND:VCALENDAR\t\r\n", strict: true)
+        let calendar = try ICalCalendar.parse("BEGIN:VCALENDAR \r\nX-a;tzid=B:1\r\nEND:VCALENDAR\t\r\n", strict: true)
         XCTAssertEqual(calendar.root.property("x-A")?.tzid, "B")
         XCTAssertEqual(calendar.root.properties("X-a").count, 1)
     }
@@ -174,7 +173,7 @@ final class ReviewSyntaxTests: XCTestCase {
 
     private func issues(_ body: String..., calendar: [String] = []) throws -> [String] {
         let lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Example//EN"] + calendar + body + ["END:VCALENDAR"]
-        return CalendarValidator.validate(try Calendar.parse(lines.joined(separator: "\r\n"))).map { $0.property ?? $0.path }
+        return CalendarValidator.validate(try ICalCalendar.parse(lines.joined(separator: "\r\n"))).map { $0.property ?? $0.path }
     }
 
     private func eventIssues(_ lines: String...) throws -> [String] {

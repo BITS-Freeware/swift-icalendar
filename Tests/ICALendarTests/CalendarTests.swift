@@ -18,7 +18,7 @@ final class CalendarTests: XCTestCase {
     """
 
     func testParseStructure() throws {
-        let cal = try Calendar.parse(simple)
+        let cal = try ICalCalendar.parse(simple)
         XCTAssertEqual(cal.root.name, "VCALENDAR")
         XCTAssertEqual(cal.root.property("VERSION")?.value, "2.0")
         let event = cal.root.component("VEVENT")
@@ -27,14 +27,14 @@ final class CalendarTests: XCTestCase {
     }
 
     func testRoundTripStable() throws {
-        let cal = try Calendar.parse(simple)
+        let cal = try ICalCalendar.parse(simple)
         let once = cal.serialized
-        let again = try Calendar.parse(once)
+        let again = try ICalCalendar.parse(once)
         XCTAssertEqual(again.serialized, once)
     }
 
     func testSerializedUsesCRLF() throws {
-        let cal = try Calendar.parse(simple)
+        let cal = try ICalCalendar.parse(simple)
         XCTAssertTrue(cal.serialized.contains("\r\n"))
         XCTAssertFalse(cal.serialized.contains("\n") && !cal.serialized.contains("\r\n"))
     }
@@ -50,14 +50,14 @@ final class CalendarTests: XCTestCase {
         END:VEVENT
         END:VCALENDAR
         """
-        let cal = try Calendar.parse(text)
+        let cal = try ICalCalendar.parse(text)
         let out = cal.serialized
         // The folded output must not contain a physical line over 75 octets.
         for line in out.components(separatedBy: "\r\n") {
             XCTAssertLessThanOrEqual(line.utf8.count, 75)
         }
         // And it must parse back to the same logical value.
-        let again = try Calendar.parse(out)
+        let again = try ICalCalendar.parse(out)
         XCTAssertEqual(
             again.root.component("VEVENT")?.property("SUMMARY")?.value,
             long
@@ -85,13 +85,13 @@ final class CalendarTests: XCTestCase {
         END:VTIMEZONE
         END:VCALENDAR
         """
-        let cal = try Calendar.parse(text)
+        let cal = try ICalCalendar.parse(text)
         let tz = cal.root.component("VTIMEZONE")
         XCTAssertEqual(tz?.property("TZID")?.value, "America/New_York")
         XCTAssertEqual(tz?.component("STANDARD")?.property("TZOFFSETTO")?.value, "-0500")
         XCTAssertEqual(tz?.component("DAYLIGHT")?.property("TZNAME")?.value, "EDT")
         // Round-trips.
-        let again = try Calendar.parse(cal.serialized)
+        let again = try ICalCalendar.parse(cal.serialized)
         XCTAssertEqual(again.serialized, cal.serialized)
     }
 
@@ -105,10 +105,10 @@ final class CalendarTests: XCTestCase {
         END:VEVENT
         END:VCALENDAR
         """
-        let cal = try Calendar.parse(text)
+        let cal = try ICalCalendar.parse(text)
         XCTAssertEqual(cal.root.property("X-CUSTOM")?.value, "hello")
         XCTAssertEqual(cal.root.component("VEVENT")?.property("X-FOO")?.value, "bar")
-        XCTAssertEqual(try Calendar.parse(cal.serialized).serialized, cal.serialized)
+        XCTAssertEqual(try ICalCalendar.parse(cal.serialized).serialized, cal.serialized)
     }
 
     func testMismatchedEndThrows() {
@@ -117,10 +117,10 @@ final class CalendarTests: XCTestCase {
         VERSION:2.0
         END:VEVENT
         """
-        XCTAssertThrowsError(try Calendar.parse(text))
+        XCTAssertThrowsError(try ICalCalendar.parse(text))
     }
 
     func testMissingBeginThrows() {
-        XCTAssertThrowsError(try Calendar.parse("VERSION:2.0"))
+        XCTAssertThrowsError(try ICalCalendar.parse("VERSION:2.0"))
     }
 }

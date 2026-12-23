@@ -1,5 +1,5 @@
 /// A single RFC 5545 violation found by `CalendarValidator`.
-public struct ValidationIssue: Sendable, Equatable {
+public struct ICalValidationIssue: Sendable, Equatable {
     public enum Severity: String, Equatable, Sendable {
         case error    // a MUST/MUST-NOT violation
         case warning  // a SHOULD/SHOULD-NOT violation
@@ -23,7 +23,7 @@ public struct ValidationIssue: Sendable, Equatable {
 /// only checked for a valid name.
 public enum CalendarValidator {
     /// Validates the calendar and returns all issues (empty if valid).
-    public static func validate(_ calendar: Calendar) -> [ValidationIssue] {
+    public static func validate(_ calendar: ICalCalendar) -> [ICalValidationIssue] {
         var check = CalendarCheck(calendar)
         check.walk(calendar.root, path: calendar.root.name, parent: nil)
         return check.issues
@@ -32,7 +32,7 @@ public enum CalendarValidator {
 
 /// One pass over a calendar.
 struct CalendarCheck {
-    private(set) var issues: [ValidationIssue] = []
+    private(set) var issues: [ICalValidationIssue] = []
     /// The time zones that the calendar defines.
     let zones: Set<String>
     /// Whether the calendar is an iTIP message, which has rules of its own.
@@ -40,16 +40,16 @@ struct CalendarCheck {
     /// The component being checked.
     var path = ""
 
-    init(_ calendar: Calendar) {
+    init(_ calendar: ICalCalendar) {
         zones = Set(calendar.root.components("VTIMEZONE").compactMap { $0.property("TZID")?.text })
         hasMethod = calendar.root.property("METHOD") != nil
     }
 
-    mutating func add(_ property: String?, _ message: String, _ severity: ValidationIssue.Severity = .error) {
-        issues.append(ValidationIssue(path: path, property: property, message: message, severity: severity))
+    mutating func add(_ property: String?, _ message: String, _ severity: ICalValidationIssue.Severity = .error) {
+        issues.append(ICalValidationIssue(path: path, property: property, message: message, severity: severity))
     }
 
-    mutating func walk(_ component: Component, path: String, parent: String?) {
+    mutating func walk(_ component: ICalComponent, path: String, parent: String?) {
         self.path = path
         if !ASCII.isName(component.name) { add(nil, "\"\(component.name)\" is not a valid component name") }
         if let parents = ComponentRules.parents[component.name], !parents.contains(parent ?? "") {
@@ -68,7 +68,7 @@ struct CalendarCheck {
 
     // MARK: - Counts
 
-    private mutating func checkCounts(_ component: Component) {
+    private mutating func checkCounts(_ component: ICalComponent) {
         guard let rules = ComponentRules.rules[component.name] else { return }
         var counts: [String: Int] = [:]
         for property in component.properties { counts[ASCII.uppercased(property.name), default: 0] += 1 }
@@ -83,7 +83,7 @@ struct CalendarCheck {
 
     // MARK: - Relations
 
-    private mutating func checkRelations(_ component: Component) {
+    private mutating func checkRelations(_ component: ICalComponent) {
         func has(_ name: String) -> Bool { component.property(name) != nil }
         switch component.name {
         case "VCALENDAR":
@@ -112,7 +112,7 @@ struct CalendarCheck {
         checkRecurrence(component)
     }
 
-    private mutating func checkEnd(_ name: String, of component: Component) {
+    private mutating func checkEnd(_ name: String, of component: ICalComponent) {
         if component.property(name) != nil, component.property("DURATION") != nil {
             add(name, "both \(name) and DURATION present (at most one)")
         }
@@ -123,7 +123,7 @@ struct CalendarCheck {
     }
 
     /// An end has the type of the start and comes after it.
-    private mutating func checkOrder(_ name: String, of component: Component) {
+    private mutating func checkOrder(_ name: String, of component: ICalComponent) {
         guard let start = component.property("DTSTART"), let end = component.property(name),
               let first = start.starts.first, let last = end.starts.first else { return }
         guard (start.date == nil) == (end.date == nil) else {
@@ -137,7 +137,7 @@ struct CalendarCheck {
         }
     }
 
-    private mutating func checkAlarm(_ alarm: Component) {
+    private mutating func checkAlarm(_ alarm: ICalComponent) {
         if (alarm.property("REPEAT") == nil) != (alarm.property("DURATION") == nil) {
             let missing = alarm.property("REPEAT") == nil ? "REPEAT" : "DURATION"
             add(missing, "REPEAT and DURATION must occur together")
@@ -152,7 +152,7 @@ struct CalendarCheck {
     }
 
     /// The type of UNTIL depends on DTSTART (RFC 5545 section 3.3.10).
-    private mutating func checkRecurrence(_ component: Component) {
+    private mutating func checkRecurrence(_ component: ICalComponent) {
         guard let rule = component.property("RRULE")?.recur, let until = rule.part("UNTIL")?.values.first,
               let start = component.property("DTSTART"), let first = start.starts.first else { return }
         let isZone = component.name == "STANDARD" || component.name == "DAYLIGHT"

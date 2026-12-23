@@ -27,9 +27,9 @@ final class PropertyRoundTripTests: XCTestCase {
         return s
     }
 
-    private func property(_ g: inout SplitMix64) -> Property {
+    private func property(_ g: inout SplitMix64) -> ICalProperty {
         let pname = g.chance(30) ? name(&g, prefix: "X-") : g.pick(["SUMMARY", "DESCRIPTION", "UID", "LOCATION"])
-        var params: [Property.Parameter] = []
+        var params: [ICalProperty.Parameter] = []
         for _ in 0..<g.int(0...2) {
             var pn = name(&g)
             if g.chance(30) { pn = pn.lowercased() } // parameter names keep their case
@@ -37,14 +37,14 @@ final class PropertyRoundTripTests: XCTestCase {
             let values = (0..<g.int(0...2)).map { _ in
                 text(&g, maxPieces: 3).replacingOccurrences(of: "\"", with: "'")
             }
-            params.append(Property.Parameter(name: pn, values: values))
+            params.append(ICalProperty.Parameter(name: pn, values: values))
         }
         let value = g.chance(10) ? String(repeating: "é日a", count: g.int(20...60)) : text(&g, maxPieces: 8)
-        return Property(name: pname, parameters: params, value: value)
+        return ICalProperty(name: pname, parameters: params, value: value)
     }
 
-    private func component(_ g: inout SplitMix64, depth: Int) -> Component {
-        var items: [Component.Item] = []
+    private func component(_ g: inout SplitMix64, depth: Int) -> ICalComponent {
+        var items: [ICalComponent.Item] = []
         for _ in 0..<g.int(0...4) {
             if depth < 4 && g.chance(25) {
                 items.append(.component(component(&g, depth: depth + 1)))
@@ -52,7 +52,7 @@ final class PropertyRoundTripTests: XCTestCase {
                 items.append(.property(property(&g)))
             }
         }
-        return Component(name: depth == 0 ? "VCALENDAR" : name(&g, prefix: "V"), items: items)
+        return ICalComponent(name: depth == 0 ? "VCALENDAR" : name(&g, prefix: "V"), items: items)
     }
 
     // MARK: Documents
@@ -60,9 +60,9 @@ final class PropertyRoundTripTests: XCTestCase {
     func testRandomDocumentsRoundTrip() throws {
         var g = SplitMix64(seed: 0x1CA1_E4DA)
         for i in 0..<300 {
-            let cal = Calendar(root: component(&g, depth: 0))
+            let cal = ICalCalendar(root: component(&g, depth: 0))
             let text = cal.serialized
-            let parsed = try Calendar.parse(text)
+            let parsed = try ICalCalendar.parse(text)
             XCTAssertEqual(parsed, cal, "case \(i)")
             XCTAssertEqual(parsed.serialized, text, "case \(i)")
             for line in text.components(separatedBy: "\r\n") {
@@ -71,7 +71,7 @@ final class PropertyRoundTripTests: XCTestCase {
             // Dropping the final END line (and anything after it) must throw
             // in strict mode.
             if let cut = text.range(of: "END:VCALENDAR", options: .backwards) {
-                XCTAssertThrowsError(try Calendar.parse(String(text[..<cut.lowerBound]), strict: true), "case \(i)")
+                XCTAssertThrowsError(try ICalCalendar.parse(String(text[..<cut.lowerBound]), strict: true), "case \(i)")
             }
         }
     }

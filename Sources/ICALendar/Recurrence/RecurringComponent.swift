@@ -2,25 +2,25 @@
 ///
 /// A calendar has a repeating event as one component with the rule and
 /// another for each occurrence that was changed, all with the same `UID`.
-/// `Calendar.recurringComponents(_:)` puts them together.
+/// `ICalCalendar.recurringComponents(_:)` puts them together.
 public struct RecurringComponent: Sendable {
     /// The component that repeats, or stands alone.
-    public let component: Component
+    public let component: ICalComponent
     /// The components that change one occurrence each, in calendar order.
-    public let overrides: [Component]
+    public let overrides: [ICalComponent]
     /// When it takes place.
     public let recurrence: RecurrenceSet
 
     /// The component that describes an occurrence: the one that changed it,
     /// or else `component`.
-    public func component(for occurrence: Occurrence) -> Component {
+    public func component(for occurrence: Occurrence) -> ICalComponent {
         changed[occurrence.local].map { overrides[$0] } ?? component
     }
 
     /// The places in `overrides` by their new start.
     private let changed: [ICalDateTime: Int]
 
-    fileprivate init?(_ component: Component, overrides: [Component], zones: CalendarTimeZones) {
+    fileprivate init?(_ component: ICalComponent, overrides: [ICalComponent], zones: CalendarTimeZones) {
         guard let reader = StartReader(component, zones: zones) else { return nil }
         var moves: [RecurrenceOverride] = []
         var removed: [ICalDateTime] = []
@@ -41,7 +41,7 @@ public struct RecurringComponent: Sendable {
         recurrence = reader.recurrence(of: component, removed: removed, overrides: moves)
     }
 
-    fileprivate static func all(_ name: String, in calendar: Calendar) -> [RecurringComponent] {
+    fileprivate static func all(_ name: String, in calendar: ICalCalendar) -> [RecurringComponent] {
         let zones = CalendarTimeZones(calendar)
         let components = calendar.root.components(name)
         /// The place in `components` of the one that repeats, by UID.
@@ -49,7 +49,7 @@ public struct RecurringComponent: Sendable {
         for (index, component) in components.enumerated() where component.property("RECURRENCE-ID") == nil {
             if let uid = component.property("UID")?.text, mains[uid] == nil { mains[uid] = index }
         }
-        var overrides: [Int: [Component]] = [:]
+        var overrides: [Int: [ICalComponent]] = [:]
         var order: [Int] = []
         for (index, component) in components.enumerated() {
             if component.property("RECURRENCE-ID") != nil, let main = component.property("UID").flatMap({ mains[$0.text] }) {
@@ -62,7 +62,7 @@ public struct RecurringComponent: Sendable {
     }
 }
 
-extension Calendar {
+extension ICalCalendar {
     /// The components with a name (`VEVENT`, `VTODO`, or `VJOURNAL`), each
     /// with its occurrences: RRULE, RDATE, EXDATE, the components that change
     /// or cancel one occurrence, and the time zones they are in.
@@ -81,8 +81,8 @@ extension RecurrenceSet {
     ///
     /// An all-day DTSTART (a DATE) is a floating midnight. A TZID that
     /// `zones` doesn't know is taken for floating time. For a calendar with
-    /// changed occurrences, see `Calendar.recurringComponents(_:)`.
-    public init?(_ component: Component, zones: CalendarTimeZones) {
+    /// changed occurrences, see `ICalCalendar.recurringComponents(_:)`.
+    public init?(_ component: ICalComponent, zones: CalendarTimeZones) {
         guard let reader = StartReader(component, zones: zones) else { return nil }
         self = reader.recurrence(of: component, removed: [], overrides: [])
     }
@@ -95,7 +95,7 @@ private struct StartReader {
     private let tzid: String?
     private let zones: CalendarTimeZones
 
-    init?(_ component: Component, zones: CalendarTimeZones) {
+    init?(_ component: ICalComponent, zones: CalendarTimeZones) {
         guard let property = component.property("DTSTART"), let start = property.starts.first else { return nil }
         self.start = start
         self.zones = zones
@@ -105,7 +105,7 @@ private struct StartReader {
 
     /// The dates of a property. One in another zone than DTSTART's is turned
     /// into UTC.
-    func starts(_ property: Property) -> [ICalDateTime] {
+    func starts(_ property: ICalProperty) -> [ICalDateTime] {
         guard let other = property.tzid, other != tzid, zone != nil || start.kind == .utc,
               let otherZone = zones.zone(other) else { return property.starts }
         return property.starts.map {
@@ -113,7 +113,7 @@ private struct StartReader {
         }
     }
 
-    func recurrence(of component: Component, removed: [ICalDateTime],
+    func recurrence(of component: ICalComponent, removed: [ICalDateTime],
                     overrides: [RecurrenceOverride]) -> RecurrenceSet {
         RecurrenceSet(dtstart: start, rule: component.property("RRULE")?.recur, zone: zone,
                       rdates: component.properties("RDATE").flatMap(starts),

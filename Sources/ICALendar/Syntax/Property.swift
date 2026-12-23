@@ -3,7 +3,7 @@
 /// Parameters may carry a value (`NAME=VALUE`) or be bare (`NAME`). A
 /// parameter value may be quoted or unquoted and may be multi-valued
 /// (`NAME=V1,V2`).
-public struct Property: Sendable, Equatable {
+public struct ICalProperty: Sendable, Equatable {
     public struct Parameter: Sendable, Equatable, CustomStringConvertible {
         public let name: String
         /// The parameter value(s). Empty when the parameter is bare. They are
@@ -140,7 +140,7 @@ enum ContentText {
     static func isControl(_ byte: UInt8) -> Bool { (byte < 0x20 && byte != 0x09) || byte == 0x7F }
 }
 
-/// Parses a single logical content line into a `Property`.
+/// Parses a single logical content line into a `ICalProperty`.
 public enum PropertyParser {
     /// Parses `line` into a property. Returns nil if the line has no value
     /// colon (a colon outside quoted parameter values) or no name, if a name
@@ -150,7 +150,7 @@ public enum PropertyParser {
     ///
     /// Property names are case-insensitive (RFC 5545 section 2) and are
     /// turned into upper case.
-    public static func parse(_ line: String) -> Property? {
+    public static func parse(_ line: String) -> ICalProperty? {
         let bytes = ContentText.withoutControls(line.utf8)
         var isQuoted = false
         let colon = bytes.firstIndex { byte in
@@ -165,7 +165,7 @@ public enum PropertyParser {
         // property.
         guard isName(head[..<nameEnd]), !["", "BEGIN", "END"].contains(name),
               let parameters = parameters(head[nameEnd...]) else { return nil }
-        return Property(name: name, parameters: parameters,
+        return ICalProperty(name: name, parameters: parameters,
                         value: String(decoding: bytes[(colon + 1)...], as: UTF8.self))
     }
 
@@ -176,8 +176,8 @@ public enum PropertyParser {
 
     /// The parameters in `bytes`, which is empty or begins with a `;`. `nil`
     /// if one has a name that can't be kept.
-    private static func parameters(_ bytes: ArraySlice<UInt8>) -> [Property.Parameter]? {
-        var result: [Property.Parameter] = []
+    private static func parameters(_ bytes: ArraySlice<UInt8>) -> [ICalProperty.Parameter]? {
+        var result: [ICalProperty.Parameter] = []
         var index = bytes.startIndex
         while index < bytes.endIndex {
             index += 1 // the `;`
@@ -205,7 +205,7 @@ public enum PropertyParser {
                 values.append(ContentText.decodeParameterValue(value))
             }
             // A stray `;` is no parameter.
-            if !name.isEmpty { result.append(Property.Parameter(name: name, values: values)) }
+            if !name.isEmpty { result.append(ICalProperty.Parameter(name: name, values: values)) }
         }
         return result
     }
