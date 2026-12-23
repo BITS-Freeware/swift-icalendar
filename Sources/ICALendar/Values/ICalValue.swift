@@ -99,8 +99,9 @@ public enum ICalValue {
         public var description: String { data.base64EncodedString() }
         /// Parses base64. Returns nil for invalid base64.
         public static func parse(_ text: String) -> Binary? {
-            // Foundation before Swift 6 takes some texts of the wrong length.
-            guard text.utf8.count % 4 == 0 else { return nil }
+            // Foundation before Swift 6 takes some texts of the wrong length,
+            // and a group with one digit.
+            guard text.utf8.count % 4 == 0, !text.hasSuffix("===") else { return nil }
             return Data(base64Encoded: text).map { Binary($0) }
         }
     }
