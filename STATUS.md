@@ -34,4 +34,5 @@
 - 2026-12-23: `Calendar`, `Component`, `Property`, and `ValidationIssue` now
   start with `ICal` (decision 0034).
 - 2026-12-23: version 0.2.0.
+- 2026-12-24: releases come from a workflow once CI passes on `main`.
 - Older entries are in [docs/LOG.md](docs/LOG.md).
