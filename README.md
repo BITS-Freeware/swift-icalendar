@@ -50,6 +50,10 @@ The product and the module are called `ICALendar`.
 
 See [docs/API.md](docs/API.md) for the full API guide with examples.
 
+## Web Pages
+
+- [swift-icalendar on bristleconeit.com](https://bristleconeit.com/freeware/swift-icalendar/): what it does, how to install it, and the release notes
+
 ## Status
 
 Released: **v0.2.0**. See [CHANGELOG.md](CHANGELOG.md),
